@@ -26,7 +26,7 @@ Reach for a sibling instead when: the user wants the *complete* picture →
 2. **Pull the win lists:**
    - `get_quick_wins { crawlId, limit: 20 }` — Digispot's own ROI ranking. Core.
    - GSC connected → also `get_issues_with_traffic { crawlId }` and
-     `get_high_traffic_at_risk { crawlId, minClicks: 10 }` to weight by real
+     `get_high_traffic_at_risk { minClicks: 10 }` (project-scoped: reads the latest completed crawl) to weight by real
      traffic.
 3. **Filter for ease.** Keep only fixes that are genuinely cheap: title/meta
    edits, a canonical tag, one redirect, an alt text, a missing H1, an internal
@@ -49,6 +49,8 @@ Reach for a sibling instead when: the user wants the *complete* picture →
    These are **actions** (AI + cloud credits): name that, run only on the user's
    go-ahead, then poll `get_workflow_run` and paste the result into the fix line.
    If workflows aren't licensed / no AI model, skip this and hand-write the fix.
+   If a win turns out to need a Page Writer run, follow FOUNDATIONS §4 "Page Writer
+   rules": `check_keyword` first, improve (never retarget a winning search), confirm credits.
 
 ## Platform modes (FOUNDATIONS §0.5–§0.6)
 
@@ -57,8 +59,11 @@ Reach for a sibling instead when: the user wants the *complete* picture →
 **Platform-only floor** (no Spider): `digispot_seo_insights` is the cloud
 analogue of `get_quick_wins` — lead with it. Then `digispot_audit_issues`
 (severity filter, cheap-fix categories) for the shortlist, and
-`digispot_page_report { projectId, url }` per surviving page to pull the
-current title/meta for the paste-ready fix. Use `digispot_audit_pages`
+`digispot_audit_issues { projectId, pageUrl }` per surviving page for everything
+wrong on it (`digispot_page_report { projectId, reportType, pageUrl }` narrows to
+one area). `digispot_issue_definition { issueKey }` gives the official fix and its
+effort category — use it for the ease filter. Fetch the live page for its current
+title/meta before writing the replacement. Use `digispot_audit_pages`
 (worst-score inventory) to pick which pages to check first. Targeting is per-issue rather than
 per-attribute (`list_pages` filters don't exist in the cloud) — same fixes,
 blunter aim; note it. Traffic weighting only from cached

@@ -13,9 +13,10 @@ and continue with plain MCP tools).
 | "audit my site" / "how healthy is my SEO" / "full check" | `/seo-audit` |
 | "what should I fix first" / "quick wins" / "fast results" | `/seo-quick-wins` |
 | "did the fixes work" / "traffic dropped" / "are we winning" / reporting | `/seo-progress-report` |
-| "almost page 1" / "easy ranking gains" / positions 8–20 | `/seo-striking-distance` |
+| "almost page 1" / "easy ranking gains" / positions 4–20 | `/seo-striking-distance` |
 | "what content should we write" / topic clusters / cannibalization | `/seo-content-strategy` |
 | "write/draft a page or post" | `/seo-create-content` |
+| "make a cover / hero image / product shot" / "change this image" | `/seo-create-image` *(needs the Spider app)* |
 | "why does <rival> outrank me" / compare vs a competitor page | `/seo-competitor` |
 | orphan pages / internal links / link equity / "buried pages" | `/seo-internal-linking` *(needs the Spider app)* |
 
@@ -48,13 +49,17 @@ Probe tool availability (don't call anything yet — just check what's offered):
 
 Declare the mode (dual / spider-only / platform-only) in your first SEO reply
 and keep it for the whole session. The skills' FOUNDATIONS §0.5 defines how each
-mode behaves — including that `/seo-internal-linking` is Spider-only.
+mode behaves — including that `/seo-internal-linking` and `/seo-create-image` are
+Spider-only.
 
 ## Session state — resolve once, reuse
 
 After the first skill resolves scope/crawl it emits a `[session]` card. Later
 skill invocations in the same conversation MUST reuse that card instead of
 re-probing servers or re-resolving scope/crawl (details: FOUNDATIONS §0.5).
+
+A question about using the Spider itself (setup, plans, privacy) needs no skill:
+call `search_spider_help`.
 
 ## Money
 

@@ -20,7 +20,13 @@ hand a stakeholder.
 
 ## Procedure
 
-1. **Scope** (FOUNDATIONS §1). Confirm project.
+1. **Scope** (FOUNDATIONS §1). Confirm project, then open with
+   `get_project_overview` for the current Pulse (scores and deltas, funnel, what
+   moved since the last audit). If the user already generated an AI summary,
+   read it with `get_ai_insight { scope: "project", taskType: "executive-summary" }`
+   (or `taskType: "progress-report"`) and use it as the stakeholder framing; both
+   are cache reads — on "not generated yet", say it can be generated in the app
+   and write the report from the data below instead.
 2. **Pick the two crawls to compare:**
    `list_crawls { status:"completed", limit:10 }`. Default: newest vs the crawl
    just before the fixes shipped (ask the user if the baseline is ambiguous). If
@@ -36,8 +42,22 @@ hand a stakeholder.
    `Grade <x>→<y>` headline (compare_audits/trends give the numeric score; the
    grade comes from here).
 5. **Overlay real traffic (if GSC/GA4 connected):**
+   - **Reporting a named period** (a month, a quarter, "last month", given dates):
+     call `get_google_report` for `gsc` and for `ga4` with that `period` or
+     `startDate`/`endDate`. It queries Google for exactly those dates and returns
+     the comparison period (whole months compare with the preceding months:
+     Nov vs Oct). Don't present a rolling 28/30-day window as a calendar month.
+     **For a named period, every traffic figure in the report comes from
+     `get_google_report`**: GSC page/query gainers and losers come with it (use
+     them instead of the rolling `page-movers`/`query-movers`), pass `url` for a
+     fixed page's before/after, and for GA4 call it again with
+     `channel: "Organic Search"` for the SEO line. Figures from the rolling tools
+     below (and `generate_report`'s 28-day chapters) either get their own dates
+     in the report or stay out of it.
    - `get_gsc_import_top_pages` / `get_gsc_import_top_queries` — did clicks /
-     positions move for the pages you fixed?
+     positions move for the pages you fixed? `get_gsc_import_top_pages
+     { breakdown: "page-movers" }` (and `"query-movers"`) lists the biggest
+     gainers and losers against the previous period directly.
    - `get_ga4_sections` / `get_google_metrics` — sessions, **engagement rate**,
      and avg engagement duration trend (GA4 bounce = 1 − engagement, so lead with
      engagement rate; report bounce only if the stakeholder asks). These are UX
@@ -52,15 +72,29 @@ hand a stakeholder.
      (high sessions + high bounce = wrong-intent traffic, not a gain).
    - `get_url_inspection { url }` — confirm a specific fixed page is now indexed /
      its canonical resolved.
+   - **Executive report in one call:** `generate_report` returns the app's tagged
+     "where to invest" report (verdict, evidence per area, 30/60/90-day plan) from
+     stored data, free. Use it as the backbone when the user wants a report to hand
+     over, then add the period-over-period movement from the steps above.
    - **Optional one-shot stakeholder report** (workflow — FOUNDATIONS §4): the
      **`Traffic & Engagement Report (GSC + GA4)`** recipe builds a combined
      traffic + engagement report in one run — handy as the artifact you hand a
      stakeholder. Offer it (AI summary uses credits); the read tools above already
      give you the numbers, so this is a convenience, not a dependency.
-   - **Off-page trend:** Platform connected → `digispot_backlinks_trend`
-     (free, FOUNDATIONS §0.5) — the referring-domains / domain-rating series
-     across audits; lead with it. No Platform → the **`Project Backlink
-     Profile`** workflow is the fallback (cloud credits; offer, run on go-ahead).
+   - **Rankings & AI visibility** (Spider 1.0.10+): `get_rank_tracking { filter: "movers" }`
+     shows which tracked keywords moved since the previous check and the URL that ranks;
+     `get_ai_visibility` shows AI-answer mentions and share of voice. Both read stored
+     checks — if the last check predates the fixes, ask the user to run "Check rankings" /
+     "Refresh" in the app (credits) or offer the **`Search & AI Visibility Report`** recipe
+     with its check toggles on. Never report an unchecked keyword as a lost ranking.
+   - **Off-page trend**: start with the free `get_backlinks { section: "summary" }`
+     (last-synced profile) and `get_backlinks { section: "disavow" }`: report a
+     disavow file generated or uploaded in the period as done work, and a `ready`,
+     `outdated` or not-uploaded file as an open action. With the Platform
+     connected, `digispot_backlinks_trend` (free) adds the referring-domains series
+     across cloud audits. For a fresh comparison without it, run
+     **`Project Backlink Profile`** to report whether referring domains / authority
+     moved — progress isn't only on-page. Cloud credits; offer and run on go-ahead.
    - **Google fallback:** Spider's GSC/GA4 not connected but Platform present →
      `digispot_gsc_analytics` / `digispot_ga_analytics` /
      `digispot_google_summary`, labeled "as of last daily sync".
@@ -86,9 +120,15 @@ comparisonRunId }` (or `digispot_audit_deltas` for auto-previous) for the
 fixed-vs-new issue diff and score delta; `digispot_backlinks_trend` for
 off-page; cached `digispot_gsc_analytics` / `digispot_ga_analytics` for the
 traffic overlay (labeled "as of last sync"); `digispot_score_trend` for the
-multi-run trend line; and `digispot_project_health` for the `Grade <x>→<y>`
+multi-run trend line; `digispot_mentions_timeline { projectId }` and
+`digispot_mentions_timeseries { projectId, dateFrom, dateTo }` for AI-answer
+mentions gained and lost (free; take both dates from the timeline's points);
+`digispot_articles_list { projectId }` for pages drafted and published (count each
+row's `status`); and `digispot_project_health` for the `Grade <x>→<y>`
 headline — it uses the Spider's own bands, but say the grade is from a cloud
 audit, whose issue load is a `crawlBudget`-sized sample (FOUNDATIONS §0.5).
+The cloud GSC/GA data is a rolling window ending at the last sync, so never present
+it as a named calendar month.
 Live URL inspection has no cloud equivalent — drop that line rather than
 inventing it.
 

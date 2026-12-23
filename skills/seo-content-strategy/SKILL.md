@@ -17,7 +17,7 @@ other. Output is a prioritized content roadmap with briefs.
 - "What content should we create?" / "build our topical authority".
 - The site has thin topic coverage or pages competing for the same term.
 
-Reach for a sibling instead when: the page already ranks 8–20 and just needs a
+Reach for a sibling instead when: the page already ranks 4–20 and just needs a
 push → `/seo-striking-distance`; the issue is technical/on-page → `/seo-audit`.
 
 ## Procedure
@@ -27,16 +27,42 @@ push → `/seo-striking-distance`; the issue is technical/on-page → `/seo-audi
    `get_content_opportunities { section: "gaps", priority: "high" }` (then
    medium). Each gap returns title, why it matters, an outline, target keywords,
    the existing pages it extends, and priority/impact/intent.
+2b. **Competitor-evidenced gaps (if any rival is tracked — free, Spider 1.0.9+):**
+   `list_competitors` → if the set is non-empty, `get_competitor_gaps` for the
+   URL-section gap, then `get_competitor_gaps { section: "section", competitor,
+   sectionKey }` on each `absent` row for the exact rival pages you have no
+   counterpart for. Where standing was bought, `section: "keywords"` adds the
+   queries they rank for and you don't, already mapped onto your own clusters.
+   These gaps carry *evidence a competitor invested in the topic*, so rank them
+   above equally-sized gaps that have none. Honesty rules (FOUNDATIONS §4
+   Competitors) apply verbatim: an unverifiable rival or an unmeasurable section
+   is unknown, never zero, and a shallow crawl of your own site inflates the
+   missing list — the drill-down reports its coverage so you can weigh that.
 3. **Topic clusters — the authority map:**
    `get_content_opportunities { section: "clusters" }`. Use this to group gaps
    into pillar → cluster structure and spot under-built topics.
 4. **Cannibalization — pages fighting each other:**
    `get_content_opportunities { section: "cannibalization" }`. For each clash,
    decide: merge, differentiate intent, or canonicalize one to the other.
+   With GSC connected, confirm each clash against real search data:
+   `get_gsc_cannibalization { window: "28d" }` lists the queries where two or more
+   of your pages split impressions and names the strongest page to consolidate
+   into; a `high` split is a merge or re-intent job, a `moderate` one usually just
+   needs the secondary page pointed away from that query.
    **Thin pages to expand or merge:** `list_pages { isThinContent:true,
    indexabilityStatus:"indexable" }` — these are existing pages that need depth
    before they can carry a cluster; rank by `sortBy:"inboundLinkCount"` so you
    reinforce the ones already getting link equity rather than rewriting orphans.
+4b. **Check each candidate topic before briefing it** (free): `keyword_pulse
+   { keyword: "<head keyword>" }` gives a volume estimate, intent and similar
+   keywords (which to cover on the same page vs a separate one) — or pass up to 20
+   candidates in `keywords` to choose the primary keyword ("not in dataset" = unknown;
+   never quote the closest keyword's volume instead — FOUNDATIONS §0.5). Then see what the site
+   already says: `search_skeleton { q: "<topic words>" }` finds pages whose
+   headings already cover it, `get_topic_skeleton { topicKey }` (key from
+   `get_knowledge_graph`) shows the whole topic's outlines, and
+   `get_page_outline { pageId }` one page in full. A topic with covering headings
+   is an extend/merge, not a new page.
 5. **Keyword demand — the market's vote (if keywords are imported):**
    `get_keywords { section: "opportunities" }`. The `expand` lane is gold here:
    keywords inside a topic the site already owns with NO covering page — each is
@@ -49,33 +75,45 @@ push → `/seo-striking-distance`; the issue is technical/on-page → `/seo-audi
    folded) — one brief per row, never one per variant. If no keywords are
    loaded or the plan lacks the module, relay the tool's note and continue with
    steps 2–4 alone.
-6. **Weight by demand (if GSC connected):** cross-reference gap keywords with
+6. **Weight by demand (if GSC connected):** `get_query_lens { window: "90d" }`
+   shows which intents the site already earns clicks for (questions, buying,
+   comparison, local) and where it is missing; cross-reference gap keywords with
    `get_gsc_import_top_queries` to prioritize topics with proven impressions,
    and check `get_google_opportunities` so you don't propose content that
    duplicates a page already ranking.
-6.5. **Live demand check (Platform, metered — §0.6):** for the top "Write now"
-   candidates only, validate demand with real market numbers:
-   `digispot_keyword_lookup` (volume/CPC/difficulty) and
-   `digispot_related_keywords` (adjacent terms for the brief). These charge
-   1 DATA credit each **even on cache hits** — check `digispot_usage_limits`
-   (the `creditPools.DATA` balance), then ONE batched consent for the whole set
-   ("validating 8 keywords = 8 DATA credits,
-   you have <n> left — go?"). This is the upgrade over banded imported volumes:
-   exact numbers, current, any keyword — not just imported ones.
+   **AI-answer demand** (Spider 1.0.10+): `get_ai_visibility { section: "mentions" }`
+   lists the questions AI answers mention the site for, with AI search volume. A
+   high-volume question where the site is mentioned but not cited is a page to write or
+   restructure answer-first. `get_ai_visibility { section: "gaps" }` lists the questions
+   where AI mentions a competitor instead of the site — direct content gaps.
+6.5. **Live demand check (Platform, metered — §0.6):** only for the top "Write now"
+   candidates that step 4b's free estimate left undecided. `digispot_keyword_lookup`
+   (volume/CPC/difficulty) and `digispot_related_keywords` (adjacent terms for the
+   brief) charge 1 DATA credit each **even on cache hits** — check
+   `digispot_usage_limits` (the `creditPools.DATA` balance), then ONE batched
+   consent for the whole set ("validating 8 keywords = 8 DATA credits, you have <n>
+   left — go?"). For a site outside the US, first get the codes from
+   `digispot_keyword_locations { query }` and `digispot_keyword_languages` (free).
 7. **Rank** the roadmap by `impact × intent-value × ease-to-produce` and group
    **Write now / Next / Later**. For "Write now" items, produce a full brief.
 8. **Optional — DRAFT a "Write now" page, don't just brief it** (workflow —
-   FOUNDATIONS §4). Offer to turn the top brief into an actual draft with the
+   FOUNDATIONS §4, "Page Writer rules": run `check_keyword` first — `new` only for
+   `no_page`, else `improve` + prefill `targetUrl`, `unknown` → no draft; never
+   retarget a page off its winning search; a duplicate stop means switch to improve). Offer to turn the top brief into an actual draft with the
    **`AI - Page Writer (MDX)`** recipe (renamed in Spider 1.0.4; older installs may
    still list it as "AI Page Draft (MDX)" or "AI Blog Draft (MDX)" — match whichever
    name `list_workflows` actually returns):
-   `input: { title, keyword, pageType?, intent?, location?, outlineHints? }`
-   — pull `keyword`/`intent` from the brief; set `pageType: "service"` for
-   commercial/transactional gaps (service page, 900–1300 words, business-identity
-   trust signals + booking CTA) and leave it default `"blog"` for informational
-   ones (1500–2000-word article); pass the brief's must-cover points as
-   `outlineHints` (one per line) so the researched outline honors them;
-   `location` only for a local business. It returns an on-brand MDX file. This is
+   `input: { title, keyword, pageType?, intent?, location?, outlineHints?, mode?, targetUrl? }`
+   — pull `keyword`/`intent` from the brief and pass the **Page type** that
+   `get_content_opportunities` prints for the gap (Spider 1.0.10+): `blog`
+   (informational), `service` (a service you offer), `cost` (price ranges, what
+   moves the price, a comparison table, honest caveats — a cost page is NOT a
+   service page), `comparison` (options weighed on stated criteria), `location`
+   (the service in one place). Pass the gap's `location` when it has one; pass the
+   brief's must-cover points as `outlineHints` (one per line). For an **improve
+   existing page** gap pass `mode: "improve"` and `targetUrl` — the writer
+   rewrites that page in place instead of drafting a competing one. Older Spiders
+   know only `blog`/`service`. It returns an on-brand MDX file. This is
    an **action** (AI + cloud credits) — name that, run only on the user's
    go-ahead, poll `get_workflow_run`, and hand back the draft. Skip gracefully if
    unlicensed / no AI model, and deliver the brief alone.
@@ -87,7 +125,13 @@ push → `/seo-striking-distance`; the issue is technical/on-page → `/seo-audi
 **Platform-only floor** (no Spider): `digispot_content_opportunities` replaces
 `get_content_opportunities` for gaps/clusters (cloud audit data); cached
 `digispot_gsc_analytics` replaces the GSC import cross-check (labeled "as of
-last sync"); step 6.5 works unchanged. Lost: the `list_pages` thin-content
+last sync"); step 4b's free estimate becomes `digispot_lookup_keyword_pulse
+{ keyword, market }`, one keyword per call; step 6.5 works unchanged. Check
+`digispot_articles_list { projectId, keyword }` so you don't plan a page that is
+already drafted. AI-answer demand: `digispot_mentions_top_pages { projectId }`
+(your most-cited pages) and `digispot_mentions_timeseries { projectId, dateFrom,
+dateTo }` (answers gained and lost; take both dates from the points that
+`digispot_mentions_timeline { projectId }` returns). Lost: the `list_pages` thin-content
 targeting (step 4's expand-or-merge list) — derive merge candidates from
 `digispot_audit_issues` duplicate/thin-content issue types instead, and say the
 targeting is issue-based, not attribute-based. For drafting, see

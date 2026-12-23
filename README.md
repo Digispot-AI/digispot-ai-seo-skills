@@ -23,7 +23,7 @@ alone works; together is best.
 ```
 1. Connect at least one Digispot MCP server
      Spider   → download the desktop app; it crawls your site and exposes the
-                `digispot-seo` MCP, bound to your project via .mcp.json (--project)
+                `digispot-spider` MCP, bound to your project via .mcp.json (--project)
      Platform → add the cloud MCP with an `mcp_` token from app.digispot.ai
 2. Install the skills — one line, no clone (see Install below)
      curl -fsSL https://raw.githubusercontent.com/digispot-ai/digispot-ai-seo-skills/main/install.sh | bash
@@ -47,7 +47,7 @@ Mode is detected once per session — see
 |---|---|---|
 | Brings | Deep local crawls, live GSC/GA4, site graph, device parity, workflows | Cloud audit history, live keyword volumes, backlink intel, CrUX/PageSpeed on any URL, AI drafts |
 | Cost | Free reads | Free reads + a few **credit-metered** tools |
-| Alone? | ✅ Full classic experience | ✅ 7 of 8 skills run cloud-only; `/seo-internal-linking` needs the Spider |
+| Alone? | ✅ Full classic experience | ✅ 7 of 9 skills run cloud-only; `/seo-internal-linking` and `/seo-create-image` need the Spider |
 
 **Three modes:** *dual* (Spider leads, Platform upgrades slot in), *spider-only*,
 *platform-only*. Skills degrade honestly — when a capability doesn't exist on the
@@ -68,6 +68,7 @@ lookups) and **AI** (drafts, summaries, images):
 | `digispot_keyword_lookup`, `digispot_related_keywords` | 1 DATA each — charged even on a cache hit |
 | `digispot_backlinks_anchors`, `digispot_backlinks_competitors` | 1 DATA, only on a fresh fetch; cached reads are free |
 | `digispot_mentions_lookup`, `digispot_mentions_compare`, `digispot_mentions_timeseries_summary`, `digispot_mentions_top_pages_refresh` | Variable DATA, only on a fresh fetch; 24h cache hits are free |
+| `digispot_mentions_competitors` (turning a rival's tracking **on**) | The call is free, but each tracked rival then uses DATA credits on every scheduled check |
 | `digispot_content_generate` | 12 AI (×3 on an advanced model) |
 | `digispot_run_audit` | 1 site audit + crawlBudget × page audits (not pooled), plus add-ons that are on by default: content opportunities = 3 AI per topic cluster found (×3 on an advanced model), backlinks = 2 DATA on the domain's first fetch each billing period |
 | `digispot_create_project` | 1 project slot (not pooled) |
@@ -89,7 +90,7 @@ unused credits. Full rules: [`_shared/seo-mcp-foundations.md`](_shared/seo-mcp-f
 - **At least one of:**
   - The **Digispot AI Spider** desktop app
     ([downloads.digispot.ai](https://downloads.digispot.ai/)) — the
-    `digispot-seo` MCP server, bound to one project per repo via `--project`
+    `digispot-spider` MCP server, bound to one project per repo via `--project`
     in `.mcp.json`.
   - The **Digispot Platform** MCP — an `mcp_` token from
     app.digispot.ai/settings/connected-apps/mcp, configured as a second MCP server.
@@ -141,14 +142,15 @@ to share routing with your team.
 |---|---|
 | **`/seo-audit`** | Run a full, graded audit and get a ranked fix plan. The entry point. Covers technical, duplicates/canonical, schema/AEO, mobile parity, indexation as audit dimensions. |
 | **`/seo-quick-wins`** | Find the highest-impact, lowest-effort fixes to ship *this week*. |
-| **`/seo-striking-distance`** | Turn page-5–20 / position-8–20 rankings + high-traffic-at-risk pages into a rank-gain plan. The biggest growth lever. |
-| **`/seo-content-strategy`** | Find content gaps, build a topic-cluster / topical-authority map, and kill keyword cannibalization. Validates demand with live keyword volumes when the Platform is connected. |
-| **`/seo-create-content`** | Turn a chosen gap or keyword into a publish-ready page draft with an on-brand cover image. Use when the plan exists and it's time to *create*. |
+| **`/seo-striking-distance`** | Turn position-4–20 rankings + high-traffic-at-risk pages into a rank-gain plan. The biggest growth lever. |
+| **`/seo-content-strategy`** | Find content gaps, build a topic-cluster / topical-authority map, and kill keyword cannibalization. Checks demand with free keyword estimates, then live volumes when the Platform is connected. |
+| **`/seo-create-content`** | Turn a chosen gap or keyword into a publish-ready page draft with an on-brand cover image, grounded in the owner's Knowledge base when the Spider is connected. |
+| **`/seo-create-image`** | Generate or edit one on-brand image (blog cover with a readable title, working scene with the owner's real people, or product shot) with exact title side, colors and size, then review it before handing it over. *(Spider required.)* |
 | **`/seo-internal-linking`** | Fix orphans, deep pages, and weak anchors — get an exact internal-link plan from the site graph. *(Spider required.)* |
-| **`/seo-competitor`** | Compare your page head-to-head against a competitor's ranking page — point-by-point gaps + a prioritized plan to beat them, including the backlink gap and free field/lab speed data on *their* URL. |
+| **`/seo-competitor`** | Compare your page head-to-head against a competitor's ranking page — point-by-point gaps + a prioritized plan to beat them, including the backlink gap and free field/lab speed data on *their* URL. Can also start tracking a rival domain in the Spider. |
 | **`/seo-progress-report`** | Compare audits + GSC/GA4 trends to prove which fixes worked and what regressed. |
 
-All eight share one operating procedure: [`_shared/seo-mcp-foundations.md`](_shared/seo-mcp-foundations.md)
+All nine share one operating procedure: [`_shared/seo-mcp-foundations.md`](_shared/seo-mcp-foundations.md)
 (copied into each skill at install time so it travels self-contained). Several skills
 can also **run workflows** — curated recipes that *produce* things (AI title/meta and blog
 drafts, a competitor comparison, a backlink profile, a combined GSC+GA4 report) — not just
@@ -185,7 +187,7 @@ credits, for a choice only you can make, or while you ship fixes.
 
 ## Design notes
 
-- **8 focused skills, not 20** — granular sub-areas (duplicates, schema, mobile,
+- **9 focused skills, not 20** — granular sub-areas (duplicates, schema, mobile,
   sitemap) overlap in the router, so they live as *dimensions inside `/seo-audit`*.
   Competitor comparison earns its own skill because it takes a different input
   (a rival URL) and produces a different deliverable (a beat-them plan).
@@ -201,11 +203,15 @@ credits, for a choice only you can make, or while you ship fixes.
   assumptions; everything is resolved at runtime, so the same skills work across
   every site.
 
-**What these skills don't cover yet**: domain-level competitor tracking and
-historical rank tracking. Standalone keyword-volume research is
-covered when the Platform is connected (`digispot_keyword_lookup` — credit-
-metered, always consented); internal-link planning still requires the Spider's
-local site graph.
+**What still needs the Spider**: competitor-domain tracking, rank tracking, image
+generation, and internal-link planning. Keyword estimates are free on either
+server; exact live volumes need the Platform (`digispot_keyword_lookup` —
+credit-metered, always consented).
+
+> **Server names:** the Spider registers as `digispot-spider` and the Platform as
+> `digispot-seo`. Spiders older than 1.0.10 used `digispot-seo` themselves — if your
+> `.mcp.json` has a `digispot-seo` entry that launches the Spider app, replace it
+> with the config shown in the current app.
 
 ## License
 

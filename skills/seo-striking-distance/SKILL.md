@@ -1,12 +1,12 @@
 ---
 name: seo-striking-distance
-description: Turn near-page-1 rankings (position 8-20 / striking distance) and high-traffic pages that have on-page issues into a concrete rank-gain plan. Use when GSC is connected and the goal is more organic traffic from queries you almost rank for. For cheap fixes regardless of rank use seo-quick-wins; for a full audit use seo-audit.
+description: Turn near-page-1 rankings (position 4-20 / striking distance) and high-traffic pages that have on-page issues into a concrete rank-gain plan. Use when GSC is connected and the goal is more organic traffic from queries you almost rank for. For cheap fixes regardless of rank use seo-quick-wins; for a full audit use seo-audit.
 trigger: /seo-striking-distance
 ---
 
 # /seo-striking-distance
 
-The biggest growth lever on an established site: pages already ranking 8–20
+The biggest growth lever on an established site: pages already ranking 4–20
 need a nudge, not a rewrite. This skill marries GSC rank data with on-page
 audit problems and outputs the specific moves to push them onto page 1.
 
@@ -25,17 +25,26 @@ and suggest connecting GSC, then offer `/seo-audit` as the non-GSC fallback.
    (`list_gsc_imports`).
 2. **Find striking-distance demand:**
    - `get_gsc_import_top_queries { strikingDistance: true, limit: 30 }` —
-     position 8–20 queries: high impressions, low clicks, close to page 1.
-   - `get_high_traffic_at_risk { crawlId, minClicks: 10 }` — pages with real
+     position 4–20 queries: high impressions, low clicks, close to page 1.
+   - `get_query_lens { window: "28d" }` — the same demand sliced by intent
+     (questions, buying, comparison, local, brand, long-tail) with brand vs
+     non-brand clicks and an estimated click gain per striking query against the
+     site's own CTR curve. Use it to pick which queries deserve the page work first
+     and to exclude brand queries from the "growth" story.
+   - `get_high_traffic_at_risk { minClicks: 10 }` (project-scoped: reads the latest completed crawl) — pages with real
      traffic that *also* carry issues (fixing these protects + grows).
    - **If keywords are imported:** `get_keywords { section: "opportunities" }` —
      the `improve` lane is this skill's exact target (imported keywords at GSC
-     pos 8–20, with volume/KD/intent and the mapped page attached), and the
+     pos 4–20, with volume/KD/intent and the mapped page attached), and the
      `defend` lane (pos ≤7) flags pages to protect while you edit them. Volumes
      like "50K+" are banded floors — never sum them. Skip gracefully if the
      tool reports no keywords or a plan gate.
+   Before any Page Writer rewrite of a striking-distance page: `check_keyword`
+   first and read its ranking guard (FOUNDATIONS §4 "Page Writer rules") — improve
+   mode only, never retarget the page off the search it already wins; confirm
+   credits with the user.
 3. **Correlate rank × on-page problem:**
-   - `get_google_opportunities { crawlId, limit: 20 }` — the unified score
+   - `get_google_opportunities { limit: 20 }` (project-scoped: reads the latest completed crawl) — the unified score
      (traffic × severity × rank proximity). This is the master list; lead here.
    - `get_issues_with_traffic { crawlId }` — the on-page issues ranked by GSC
      clicks-at-risk. This is the issue-side spine of "high-traffic pages that
@@ -44,7 +53,7 @@ and suggest connecting GSC, then offer `/seo-audit` as the non-GSC fallback.
      to the top.
 4. **Diagnose each target page in parallel.** For the top ~15 opportunity pages,
    **dispatch parallel subagents** running `get_page_issues { crawlId, pageId }`
-   (+ `get_page_report` for content depth) to find *why* it's stuck at 8–20:
+   (+ `get_page_report` for content depth) to find *why* it's stuck at 4–20:
    thin content vs the query, missing intent coverage, weak title match, missing
    schema, slow LCP, few internal links.
 5. **For each page, prescribe the rank-gain move(s):**
@@ -65,23 +74,28 @@ and suggest connecting GSC, then offer `/seo-audit` as the non-GSC fallback.
      the `Competitor Page Comparison` workflow: your URL vs theirs → a point-by-point
      gap + plan).
 6. **Rank** by combined opportunity score; group **Ship now / Plan**.
+7. **Set up the measurement** (Spider 1.0.10+): offer to track the target queries with
+   `add_tracked_keywords { keywords }` (free; confirm the list — it counts against the
+   tier limit). `get_rank_tracking { filter: "striking-distance" }` then shows where they
+   sit after each check, and /seo-progress-report can prove the move.
 
 ## Platform modes (FOUNDATIONS §0.5–§0.6)
 
 **Dual mode adds:**
-- **Exact volumes for the target queries** (metered — §0.6): the striking-
-  distance list gives position; `digispot_keyword_lookup` adds current
-  volume/CPC/difficulty so "Ship now" is demand-ranked, not just rank-ranked.
+- **Volumes for the target queries:** start with the free `keyword_pulse`
+  estimate. When the order still hinges on exact numbers, `digispot_keyword_lookup`
+  (metered — §0.6) adds current volume/CPC/difficulty for the finalists.
   Batched consent, charges even on cache hits.
 - Free competitor context on a blocked query: `digispot_lookup_pagespeed` /
   `digispot_lookup_crux` on the page ranking above you.
 
 **Platform-only floor** (no Spider, needs cached GSC on the Platform):
-`digispot_gsc_analytics` returns query rows *with position* — filter to 8–20
+`digispot_gsc_analytics` returns query rows *with position* — filter to 4–20
 yourself (labeled "as of last sync"). Rows are query-level only — there is no
 page dimension (FOUNDATIONS §0.5). Issue spine from
 `digispot_seo_insights` + `digispot_audit_issues`; per-page diagnosis via
-`digispot_page_report`. Lost: the precomputed traffic×issue join
+`digispot_audit_issues { projectId, pageUrl }`; free demand estimates via
+`digispot_lookup_keyword_pulse { keyword, market }`. Lost: the precomputed traffic×issue join
 (`get_issues_with_traffic`) — do the join yourself across the two lists — and
 `get_link_insights` for the internal-links move (skip that prescription, or
 route to `/seo-internal-linking` which requires the Spider).
@@ -90,10 +104,10 @@ route to `/seo-internal-linking` which requires the Spider).
 
 ```
 # Striking-Distance Plan — <project> — crawl <date>
-GSC window: <dates> · queries pos 8-20: <n> · opportunity pages: <n>
+GSC window: <dates> · queries pos 4-20: <n> · opportunity pages: <n>
 
 ## Page: <url>  ·  ~<impressions>/mo  ·  avg pos <x.x>  ·  opp score <n>
-**Target queries (pos 8-20):** "<q1>" (pos <x>, <imp>), "<q2>" …
+**Target queries (pos 4-20):** "<q1>" (pos <x>, <imp>), "<q2>" …
 **Why it's stuck:** <diagnosis from page issues>
 **Moves:**
 - Title → "<exact new title>" (<chars>)

@@ -36,7 +36,7 @@ part → `/seo-striking-distance` (which also calls link insights).
    exact actionable lists behind those counts, pull `list_pages` directly:
    `{ orphanPage:true }` (the orphans to rescue) and
    `{ sortBy:"linkDepth", sortOrder:"desc" }` (the most-buried pages first) —
-   add `sortBy:"inboundLinkCount"` to rank by how under-linked each one is.
+   add `{ sortBy:"inboundLinkCount", sortOrder:"asc" }` to rank the least-linked first.
 3. **Get linking suggestions by failure reason:**
    - `get_link_insights { section:"suggestions", reason:"orphan" }` — pages with
      no inbound internal links.
@@ -48,6 +48,13 @@ part → `/seo-striking-distance` (which also calls link insights).
    authority pages. Prefer adding links *from* hubs to lift targets fastest.
 5. **Check anchor health:** `get_link_insights { section:"anchors" }` — avoid
    over-optimized exact-match repetition; diversify anchors.
+5b. **Find the right source pages by topic, not by guess.** For each target,
+   `search_skeleton { q: "<target's topic words>" }` returns the pages whose
+   titles and H2/H3 headings already discuss it — those are natural link sources.
+   `get_topic_skeleton { topicKey }` (key from `get_knowledge_graph`) shows the
+   whole topic's outlines and whether the pillar links out to its spokes; read
+   `get_page_outline { pageId }` on a source page to see its existing links and
+   the heading where the new link belongs, so the plan names the section.
 6. **Prioritize targets by value.** If GSC is connected, weight targets by
    `get_high_traffic_at_risk` / striking-distance pages so links flow to pages
    that convert demand, not random orphans.
