@@ -25,8 +25,11 @@ Sections §1–§8 are written against the Spider; in platform-only mode, follow
 4. **Spend quota wisely.** `get_mcp_scope`, `get_mcp_status`,
    `list_issue_definitions`, `get_issue_definition`, `list_schema_types`,
    `get_schema_type`, `validate_schema` are **free**. Crawls cost.
-   Reuse the latest completed crawl unless it's stale.
-5. **Portable.** Never hardcode a project ID or crawlId. Resolve both at
+   Reuse the latest completed crawl (§2).
+5. **Check the answer is about what you asked.** Read back the domain, URL, keyword,
+   dates and run in every result. If they aren't the ones you asked for, don't use the
+   numbers: say that part couldn't be measured.
+6. **Portable.** Never hardcode a project ID or crawlId. Resolve both at
    runtime, every run.
 
 ---
@@ -54,9 +57,9 @@ they complement rather than duplicate each other:
   would otherwise refuse one at a time), and the reachable projects. Pick the
   project by matching the repo's site domain (compare hosts; ignore protocol /
   `www.` / trailing slash) and confirm the match in one line. Skills
-  that need the local crawl degrade honestly: `/seo-internal-linking` requires
+  that need the local crawl degrade honestly: `/digispot:seo-internal-linking` requires
   the Spider — say so and stop; others follow their "Platform-only" notes.
-  `/seo-create-image` also requires the Spider. The site graph, device
+  `/digispot:seo-create-image` also requires the Spider. The site graph, device
   comparison and `list_pages` filters don't exist in the cloud — say so rather
   than improvising.
 
@@ -144,7 +147,7 @@ crawl requested, project changed) and then emit an updated card.
 output with one line naming the natural next skill and what it should start from:
 
 ```
-[handoff] from: /<this-skill> · next: /<next-skill> or — · chain: <chain name or —> ·
+[handoff] from: /digispot:<this-skill> · next: /digispot:<next-skill> or — · chain: <chain name or —> ·
           pages: <≤10 urls> · queries: <≤10 "query" strings> · note: <one line or —>
 ```
 
@@ -154,23 +157,27 @@ output with one line naming the natural next skill and what it should start from
   `next`, start from its pages/queries instead of re-discovering them. Still
   apply the freshness checks, and widen the search if the shortlist is thin.
   Ignore it if the user has since changed the subject.
-- **Setting `chain:`** — only when the user's ask matched a multi-step plan in
-  the `AGENTS.md` routing block. A single skill, named or routed, is `chain: —`.
-- **Running a chain:** when `chain:` is set (the user asked for a multi-step
-  plan — see the `AGENTS.md` routing block), give a one-line summary of this
+- **Setting `chain:`** — only when `/digispot:seo` planned several steps for the
+  user's goal. A single skill, named or routed, is `chain: —`.
+- **Running a chain:** when `chain:` is set (a multi-step
+  plan from `/digispot:seo`), give a one-line summary of this
   step and invoke `next` straight away, without asking the user to type it.
   Pause only for:
   - credit consent (§0.6), with real numbers;
   - a choice only the user can make (which competitor, which gap to write);
-  - work the user has to ship first — `/seo-progress-report` needs fixes shipped
+  - work the user has to ship first — `/digispot:seo-progress-report` needs fixes shipped
     and a newer crawl or cloud audit, so stop and say what will resume the chain.
 - **No chain:** suggest `next` in one line and stop.
-- **Platform-only:** if `next` is `/seo-internal-linking` or `/seo-create-image`
+- **Platform-only:** if `next` is `/digispot:seo-internal-linking` or `/digispot:seo-create-image`
   (Spider only), skip that step, say why, and hand off to the step after it.
 
-If this repo has no `AGENTS.md` routing block for these skills, offer once to
-create it (a single file write) so future sessions get routing and mode
-detection before any skill is invoked; continue either way.
+**Keep the cards out of the answer.** They are working notes: the session card goes
+before the work starts, the handoff is the very last line, and nothing in the answer
+refers to either.
+
+**Names.** Skills are installed as the `digispot` plugin, so invoke them with the
+prefix: `digispot:seo-audit`. Anything broad, vague or multi-step starts at
+`digispot:seo`.
 
 ---
 
@@ -199,7 +206,7 @@ combined "credits left" figure.**
 | `digispot_mentions_compare` | Same as `digispot_mentions_lookup` | Charged **once per call**, however many competitors |
 | `digispot_mentions_timeseries_summary` | Same as `digispot_mentions_lookup` | 24h cache. `digispot_mentions_timeseries` (free) covers your own tracked window |
 | `digispot_mentions_top_pages_refresh` | Same as `digispot_mentions_lookup` | 24h cache. `digispot_mentions_top_pages` (free) ranks from your own tracking history |
-| `digispot_mentions_competitors` with `action: "setTracking", trackingEnabled: true` | The call is free, but it **starts a recurring charge**: each tracked rival is fetched on schedule and billed like a `digispot_mentions_lookup` | Get consent for the ongoing cost, not just the call. Listing, adding and removing rivals is free, and a new rival starts untracked |
+| `digispot_mentions_competitors` with `action: "setTracking", trackingEnabled: true` | The call is free, but it **starts a recurring charge**: each tracked rival is fetched **about once a week** (fixed, no monthly setting) and billed like a `digispot_mentions_lookup` | Get consent for the ongoing cost, about four lookups a month, not just the call. Listing, adding and removing rivals is free, and a new rival starts untracked |
 | `digispot_content_generate` | **12 AI** (2 planning + 10 draft) | **×3 on an advanced text model — a measured run cost 36.** A failed plan auto-restores the planning credits; don't panic-retry |
 | `digispot_run_audit` | **1 SITE_AUDIT + crawlBudget × PAGE_AUDIT**, plus the config's add-ons | The crawl isn't pooled — read the config first. Add-ons, both on by default: **content opportunities** = 3 AI per topic cluster the run finds (×3 on an advanced model; a measured 50-page run found 6 clusters = 54 AI), **backlinks** = 2 DATA the first time the domain is fetched in a billing period |
 | `digispot_create_project` | 1 project slot | Not pooled. Only when the user explicitly wants the site on the Platform |
@@ -226,7 +233,7 @@ session.
    the list first, then offer the paid lookup only for the finalists.
 3. **Batched consent, priced from the pool.** One ask per batch with real
    numbers — *"validating 12 keywords = 12 DATA credits, you have 508 — go?"*
-   — never 12 separate asks. For AI work, multiply: *"3 drafts = 36 AI credits
+   — never 12 separate asks. "Whatever it costs" isn't the yes: quote once, then wait. For AI work, multiply: *"3 drafts = 36 AI credits
    (12 each), you have 3,010."*
 4. **`digispot_run_audit` gets its own quote.** Read the config first
    (`digispot_get_audit_config`) and quote actual numbers, add-ons included:
@@ -238,6 +245,8 @@ session.
    total. Offer to switch an add-on off
    (`contentOpportunitiesEnabled` / `backlinksEnabled` = false) if the user only
    wants the audit. A generic "this costs credits" under-informs by up to 50×.
+   If the config's page limit covers only a small part of the site, say so and offer a
+   larger run beside it.
 5. **`digispot_cancel_audit` is the refund valve** — free, and restores unused
    SITE_AUDIT/PAGE_AUDIT while a run is QUEUED/PICKED/RUNNING. Mention it when
    starting a run; use it if the user changes their mind.
@@ -274,7 +283,8 @@ Decide freshness:
 
 - **Fresh enough** (crawl ≤ 7 days old, or the user didn't ask for new data):
   use that `crawlId`. Tell the user the crawl date you're using.
-- **Stale / none / user asked for fresh data:**
+- **None, the user asked for fresh data, or the answer depends on a change made since
+  the last crawl:** ask first (crawls use the plan's crawl quota, not credits), then:
   ```
   start_crawl { }                 → returns device group + crawl IDs
   wait_for_crawl { crawlId }      → blocks until done (raise timeoutSec for big sites)
@@ -621,7 +631,7 @@ build a combined GSC+GA4 report. Three tools drive them:
 | See the recipes available for this project (+ their inputs) | `list_workflows` |
 | One recipe's full input contract (allowed values + their meaning, formats, defaults) | `list_workflows { workflowId }` |
 | Start a recipe | `run_workflow { workflowId, input }` → returns a `runId` |
-| Generate one image with typed options + inline preview (Spider 1.0.10+) | `generate_image { brief, profile?, style?, titleSide?, … }` — see `/seo-create-image` |
+| Generate one image with typed options + inline preview (Spider 1.0.10+) | `generate_image { brief, profile?, style?, titleSide?, … }` — see `/digispot:seo-create-image` |
 | Get a run's status + result | `get_workflow_run { runId }` |
 | Recent runs for this project (status, outcome, failure reason) — find a run you lost the id of | `list_workflow_runs { status?, limit? }` |
 | Reference images the owner uploaded (ids for `referenceImage: "library:<id>"`) | `list_image_references { purpose?: person\|product\|style\|logo }` |
@@ -658,7 +668,7 @@ between installs; resolve the id from `list_workflows` by matching the recipe
 | Heading Structure Cleanup | `url` | A clean H1–H6 outline |
 | Competitor Page Comparison | `urlA`, `urlB`, `fetchBacklinks?` | Point-by-point verdict + beat-them plan + backlink gap |
 | AI - Page Writer (MDX) *(renamed in Spider 1.0.4; older installs may still show "AI Page Draft (MDX)" or "AI Blog Draft (MDX)" — match whichever `list_workflows` returns)* | `title`, `keyword`, `pageType?` (`blog`\|`service`\|`cost`\|`comparison`\|`location`, default `blog`; Spider 1.0.9 and older: `blog`\|`service`), `intent?`, `location?`, `outlineHints?` (must-cover points, one per line), `mode?` (`new`\|`improve`, 1.0.10+) + `targetUrl?` (the page to rewrite in place) | An on-brand MDX draft grounded in the site's knowledge graph (no repeated sections, links up to the topic's main page) plus a list of existing pages that should link to it — `blog` article (length by `length`); `service` 900–1300 words; `cost` 1000–1600 with price ranges and caveats; `comparison` 1200–2000; `location` 800–1200; `improve` keeps the page's URL, facts and ranking searches |
-| AI - Image Studio *(1.0.10+: prefer the typed `generate_image` tool; see `/seo-create-image`)* | `brief`, `profile?` (`people-scene`\|`product-shot`\|`blog-cover`), `style?` (`photorealistic`\|`illustration`\|`flat-vector`\|`minimal`\|`3d-render`), `referenceImage?` (`library:<id>`), `coverTitle?`, `coverDescription?`, `imageNote?`, `aspectRatio?`; 1.0.10+: `titleSide?`, `palette?`, `outputSize?`, `scrim?`, `textColor?`, `fontFamily?` | One rendered image (cover / working scene / product shot) with alt text; covers get the exact title composited in brand colors in measured empty space |
+| AI - Image Studio *(1.0.10+: prefer the typed `generate_image` tool; see `/digispot:seo-create-image`)* | `brief`, `profile?` (`people-scene`\|`product-shot`\|`blog-cover`), `style?` (`photorealistic`\|`illustration`\|`flat-vector`\|`minimal`\|`3d-render`), `referenceImage?` (`library:<id>`), `coverTitle?`, `coverDescription?`, `imageNote?`, `aspectRatio?`; 1.0.10+: `titleSide?`, `palette?`, `outputSize?`, `scrim?`, `textColor?`, `fontFamily?` | One rendered image (cover / working scene / product shot) with alt text; covers get the exact title composited in brand colors in measured empty space |
 | Project Backlink Profile | *(none)* | Referring domains, dofollow, authority |
 | Striking-Distance Keywords → CSV | *(none)* | Position-≤20 queries, prioritized CSV |
 | High-Traffic Pages at Risk → CSV | *(none)* | Traffic-weighted fix list, CSV |
@@ -679,7 +689,7 @@ between installs; resolve the id from `list_workflows` by matching the recipe
    when the Spider can't tell what kind of page the target is (common for feature and
    product pages) the run stops before spending anything. Set `blog`, `service`,
    `cost`, `comparison` or `location` yourself when it is obvious, else ask the user.
-4. The writer spends AI credits/keys — confirm with the user first.
+5. The writer spends AI credits/keys — confirm with the user first.
 
 **Diagnose-vs-produce — the consent rule.** Reads are free to run. A workflow that
 *generates or spends* (any AI draft/rewrite, or a recipe that uses cloud credits
@@ -766,11 +776,11 @@ completely different "good geography."
   average.
 
 **Explain shifts before alarming the user.** If clicks/sessions dipped in a
-window, call `get_google_search_incidents` for that window first: a dip that
-lines up with a Google **core/spam update** is likely Google-side (algorithm
-re-rank), not a site regression — say which it is instead of prescribing fixes
-for a problem the site doesn't have. (The Spider overlays these on its charts;
-your written analysis should reach the same conclusion.)
+window, call `get_google_search_incidents` for it. Blame a Google **core/spam
+update** only when the dip **began during or after** the update and is spread across
+many pages. A dip that began earlier, or that sits on a few pages or one folder, is a
+change on the site: check those pages for noindex, redirects and removals. If the
+user wants the cause of a real fall, run `/digispot:seo-traffic-drop`.
 
 **Bottom line:** never report a GA4 number without its "so what for this
 business." Sessions, top country, and channel mix are inputs — the deliverable
@@ -818,7 +828,7 @@ Paste-ready fix formats:
   existing pages it should interlink with.
 
 Close every report with a **"Verify after shipping"** line: re-crawl, then run
-`/seo-progress-report` (or `compare_audits`) to confirm the issue cleared.
+`/digispot:seo-progress-report` (or `compare_audits`) to confirm the issue cleared.
 
 ---
 

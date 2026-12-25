@@ -1,16 +1,16 @@
 ---
 name: seo-content-strategy
-description: Build a content plan that grows topical authority — find content gaps (new pages to write), map topic clusters, and resolve keyword cannibalization. Use when the goal is what content to create or how to structure topics, not technical fixes. For technical/on-page issues use seo-audit; for near-page-1 rank pushes use seo-striking-distance.
-trigger: /seo-content-strategy
+description: Build a content plan that grows topical authority — find content gaps (new pages to write), map topic clusters, and resolve keyword cannibalization (two of your pages fighting for the same keyword). Use when the goal is what content to create or how to structure topics, not technical fixes. For technical/on-page issues use seo-audit; for near-page-1 rank pushes use seo-striking-distance.
+trigger: /digispot:seo-content-strategy
 ---
 
-# /seo-content-strategy
+# /digispot:seo-content-strategy
 
 Plan the content that builds topical authority: which pages to write, how they
 cluster into authoritative topics, and where existing pages cannibalize each
 other. Output is a prioritized content roadmap with briefs.
 
-**First, read `FOUNDATIONS.md` in this skill's folder** and resolve scope + crawl.
+**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope + crawl.
 
 ## When to use
 
@@ -18,7 +18,7 @@ other. Output is a prioritized content roadmap with briefs.
 - The site has thin topic coverage or pages competing for the same term.
 
 Reach for a sibling instead when: the page already ranks 4–20 and just needs a
-push → `/seo-striking-distance`; the issue is technical/on-page → `/seo-audit`.
+push → `/digispot:seo-striking-distance`; the issue is technical/on-page → `/digispot:seo-audit`.
 
 ## Procedure
 
@@ -135,7 +135,7 @@ dateTo }` (answers gained and lost; take both dates from the points that
 targeting (step 4's expand-or-merge list) — derive merge candidates from
 `digispot_audit_issues` duplicate/thin-content issue types instead, and say the
 targeting is issue-based, not attribute-based. For drafting, see
-`/seo-create-content`'s Platform notes.
+`/digispot:seo-create-content`'s Platform notes.
 
 ## Output template
 
@@ -158,15 +158,15 @@ targeting is issue-based, not attribute-based. For drafting, see
 - Interlink with: <existing urls>  (and from them, anchor "<text>")
 ### Next / Later: <titles>
 
-## Verify after shipping: publish → re-crawl → /seo-progress-report
+## Verify after shipping: publish → re-crawl → /digispot:seo-progress-report
 
-[handoff] from: /seo-content-strategy · next: /seo-create-content · chain: <name or —> ·
+[handoff] from: /digispot:seo-content-strategy · next: /digispot:seo-create-content · chain: <name or —> ·
           pages: <"Interlink with" urls> · queries: <Write-now target keywords> · note: <Write-now working title>
 ```
 
 ## Worked example
 
-> User: `/seo-content-strategy`
+> User: `/digispot:seo-content-strategy`
 
 1. Scope + crawl confirmed.
 2. `get_content_opportunities {section:"gaps",priority:"high"}` → gap: "How <service>

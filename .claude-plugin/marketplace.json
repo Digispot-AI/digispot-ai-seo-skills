@@ -1,0 +1,12 @@
+{
+  "name": "digispot-ai",
+  "description": "SEO tools for Claude Code from Digispot AI.",
+  "owner": { "name": "Digispot AI", "url": "https://digispot.ai" },
+  "plugins": [
+    {
+      "name": "digispot",
+      "source": "./",
+      "description": "An SEO agent for your website, with 11 SEO skills and the Digispot Platform connection."
+    }
+  ]
+}

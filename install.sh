@@ -1,159 +1,172 @@
 #!/usr/bin/env bash
-# Install the Digispot AI SEO skills into ~/.claude/skills/.
+# Install the Digispot SEO plugin for Claude Code: the SEO agent, its skills and
+# the Digispot Platform connection.
 #
-# Two ways to run it:
+#   curl -fsSL https://raw.githubusercontent.com/digispot-ai/digispot-ai-seo-skills/main/install.sh | bash
 #
-#   A. No clone (recommended for users):
-#        curl -fsSL https://raw.githubusercontent.com/digispot-ai/digispot-ai-seo-skills/main/install.sh | bash
-#      Downloads a source snapshot to ~/.digispot/seo-skills and installs REAL
-#      directories into ~/.claude/skills — self-contained, nothing to keep around.
+# It adds this repo as a Claude Code plugin marketplace, installs the plugin, asks
+# for a Platform key (optional), and removes the copies older versions of this
+# script put in ~/.claude/skills. Safe to re-run.
 #
-#   B. From a clone (for development):
-#        git clone … && ./install.sh
-#      Symlinks each skill back into the clone, so edits are live.
+# From a clone, ./install.sh installs the clone itself, for testing changes.
 #
-# In both modes each skill folder gets a generated FOUNDATIONS.md copy of
-# _shared/seo-mcp-foundations.md, so the installed skill is self-contained —
-# no dangling ../_shared reference once it lives under ~/.claude/skills.
+# Options:
+#   --no-key          don't ask for a Platform key
+#   --project <path>  also tell other AI tools working in that site repo about the
+#                     plugin (adds a marked block to its AGENTS.md)
 #
-# Per-project setup (run once per site repo, after the global install):
-#   ./install.sh --project <path-to-site-repo>
-#     Writes/refreshes the Digispot routing block in <repo>/AGENTS.md (between
-#     "digispot-seo:begin/end" markers — your own AGENTS.md content is kept),
-#     makes CLAUDE.md import it (creating CLAUDE.md if needed), and sanity-checks .mcp.json.
-#   Piped form (no clone):
-#     curl -fsSL <raw-url>/install.sh | bash -s -- --project ~/code/my-site
-#
-# Idempotent: re-run any time to refresh the sources / foundation copies / block.
+# Environment:
+#   DIGISPOT_PLATFORM_KEY   use this key instead of asking
+#   DIGISPOT_PLUGIN_SOURCE  marketplace source (default: the GitHub repo)
 
 set -euo pipefail
 
-REPO_SLUG="${DIGISPOT_SKILLS_REPO:-digispot-ai/digispot-ai-seo-skills}"
-REPO_REF="${DIGISPOT_SKILLS_REF:-main}"
-CACHE_DIR="${DIGISPOT_SKILLS_HOME:-$HOME/.digispot/seo-skills}"
-DEST="${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}"
+MARKETPLACE="digispot-ai"
+PLUGIN="digispot"
+ID="$PLUGIN@$MARKETPLACE"
+KEY_URL="https://app.digispot.ai/settings/connected-apps/mcp"
+SKILLS_DIR="${CLAUDE_SKILLS_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills}"
+OLD_SKILLS="seo-audit seo-quick-wins seo-striking-distance seo-content-strategy seo-create-content seo-create-image seo-internal-linking seo-competitor seo-progress-report"
 
-# Where do the sources live? When piped through bash there is no BASH_SOURCE,
-# so fetch a snapshot instead of reading from disk.
-SELF_DIR=""
-if [ -n "${BASH_SOURCE[0]:-}" ]; then
-  SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)" || SELF_DIR=""
-fi
+say()  { printf '%s\n' "$*"; }
+fail() { printf '✗ %s\n' "$*" >&2; exit 1; }
 
-if [ -n "$SELF_DIR" ] && [ -f "$SELF_DIR/_shared/seo-mcp-foundations.md" ]; then
-  REPO_DIR="$SELF_DIR"
-  INSTALL_MODE="clone"      # symlink → live edits
-else
-  REPO_DIR="$CACHE_DIR"
-  INSTALL_MODE="download"   # copy → self-contained
-  echo "Fetching $REPO_SLUG@$REPO_REF …"
-  command -v curl >/dev/null || { echo "✗ curl is required" >&2; exit 1; }
-  TMP="$(mktemp -d)"
-  trap 'rm -rf "$TMP"' EXIT
-  curl -fsSL "https://codeload.github.com/$REPO_SLUG/tar.gz/refs/heads/$REPO_REF" \
-    | tar -xz -C "$TMP" \
-    || { echo "✗ could not download $REPO_SLUG@$REPO_REF" >&2; exit 1; }
-  SRC="$(find "$TMP" -maxdepth 1 -mindepth 1 -type d | head -1)"
-  [ -f "$SRC/_shared/seo-mcp-foundations.md" ] || { echo "✗ unexpected archive layout" >&2; exit 1; }
-  rm -rf "$CACHE_DIR"
-  mkdir -p "$(dirname "$CACHE_DIR")"
-  mv "$SRC" "$CACHE_DIR"
-  echo "  ✓ sources → $CACHE_DIR"
-fi
+# Everything runs from main, so a download cut off halfway does nothing.
+main() {
+  local ask_key=1 project=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --no-key) ask_key=0 ;;
+      --project) [ $# -ge 2 ] || fail "usage: install.sh --project <path-to-site-repo>"; project="$2"; shift ;;
+      -h|--help) say "usage: install.sh [--no-key] [--project <path-to-site-repo>]"; return 0 ;;
+      *) fail "unknown option: $1" ;;
+    esac
+    shift
+  done
+  [ -z "$project" ] || [ -d "$project" ] || fail "no such folder: $project"
 
-SKILLS_SRC="$REPO_DIR/skills"
-FOUNDATION="$REPO_DIR/_shared/seo-mcp-foundations.md"
-AGENTS_TEMPLATE="$REPO_DIR/_shared/AGENTS-template.md"
+  command -v claude >/dev/null 2>&1 \
+    || fail "Claude Code isn't installed. Get it at https://claude.com/claude-code, then run this again."
+  claude plugin --help >/dev/null 2>&1 \
+    || fail "This Claude Code is too old for plugins. Run 'claude update', then run this again."
 
-# ---------------------------------------------------------------- --project
-if [ "${1:-}" = "--project" ]; then
-  PROJECT_DIR="${2:?usage: ./install.sh --project <path-to-site-repo>}"
-  PROJECT_DIR="$(cd "$PROJECT_DIR" && pwd)"
-  [ -f "$AGENTS_TEMPLATE" ] || { echo "✗ missing $AGENTS_TEMPLATE" >&2; exit 1; }
-
-  AGENTS_FILE="$PROJECT_DIR/AGENTS.md"
-  BEGIN='<!-- digispot-seo:begin'
-  END='<!-- digispot-seo:end -->'
-
-  if [ -f "$AGENTS_FILE" ] && grep -q "$BEGIN" "$AGENTS_FILE"; then
-    # Without the end marker the rewrite below would drop everything after the block.
-    grep -q "^$END" "$AGENTS_FILE" || {
-      echo "✗ $AGENTS_FILE has '$BEGIN' but no '$END' line — restore the end marker (or delete the block) and re-run" >&2
-      exit 1
-    }
-    # Replace the existing marked block in place; keep everything else.
-    awk -v tmpl="$AGENTS_TEMPLATE" -v begin="$BEGIN" -v end="$END" '
-      index($0, begin) == 1 { skipping = 1; while ((getline line < tmpl) > 0) print line; close(tmpl); next }
-      index($0, end)   == 1 { skipping = 0; next }
-      !skipping { print }
-    ' "$AGENTS_FILE" > "$AGENTS_FILE.tmp" && mv "$AGENTS_FILE.tmp" "$AGENTS_FILE"
-    echo "  ✓ refreshed Digispot block in $AGENTS_FILE"
-  elif [ -f "$AGENTS_FILE" ]; then
-    printf '\n' >> "$AGENTS_FILE"
-    cat "$AGENTS_TEMPLATE" >> "$AGENTS_FILE"
-    echo "  ✓ appended Digispot block to existing $AGENTS_FILE"
-  else
-    cp "$AGENTS_TEMPLATE" "$AGENTS_FILE"
-    echo "  ✓ created $AGENTS_FILE"
+  local self="" source
+  if [ -n "${BASH_SOURCE[0]:-}" ]; then
+    self="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)" || self=""
+  fi
+  if [ -n "${DIGISPOT_PLUGIN_SOURCE:-}" ]; then source="$DIGISPOT_PLUGIN_SOURCE"
+  elif [ -n "$self" ] && [ -f "$self/.claude-plugin/marketplace.json" ]; then source="$self"
+  else source="digispot-ai/digispot-ai-seo-skills"
   fi
 
-  # Claude Code reads CLAUDE.md, not AGENTS.md — make sure CLAUDE.md imports it.
-  CLAUDE_FILE="$PROJECT_DIR/CLAUDE.md"
-  if [ ! -f "$CLAUDE_FILE" ]; then
-    printf '@AGENTS.md\n' > "$CLAUDE_FILE"
-    echo "  ✓ created CLAUDE.md → @AGENTS.md import"
-  elif grep -q "^@AGENTS.md" "$CLAUDE_FILE"; then
-    echo "  ✓ CLAUDE.md already imports AGENTS.md"
-  else
-    printf '\n@AGENTS.md\n' >> "$CLAUDE_FILE"
-    echo "  ✓ added @AGENTS.md import to existing CLAUDE.md"
-  fi
+  say "Installing the Digispot SEO plugin…"
+  install_plugin "$source"
+  remove_old_copies
+  [ "$ask_key" = 0 ] || connect_platform
+  [ -z "$project" ] || setup_project "$project"
 
-  # Sanity-check the MCP binding.
-  if [ -f "$PROJECT_DIR/.mcp.json" ]; then
-    if grep -q "digispot" "$PROJECT_DIR/.mcp.json"; then
-      echo "  ✓ .mcp.json has a digispot server entry"
-    else
-      echo "  ⚠ .mcp.json exists but has no digispot entry — bind the Spider (--project) or add the Platform server"
+  say ""
+  say "Done. Restart Claude Code, then ask for anything, for example:"
+  say "    What should I fix first on my site?"
+  say "For a session that is only about SEO: claude --agent digispot:digispot-seo"
+  say "Using the Spider app? Open your project there and choose Connect AI agent."
+}
+
+# Two steps rather than 'install --marketplace', which older versions don't have.
+install_plugin() {
+  local out
+  out="$(claude plugin marketplace add "$1" </dev/null 2>&1)" || fail "could not add the plugin source: $out"
+  out="$(claude plugin marketplace update "$MARKETPLACE" </dev/null 2>&1)" || say "  ! could not refresh the plugin list: $out"
+  out="$(claude plugin install "$ID" --scope user </dev/null 2>&1)" || fail "could not install the plugin: $out"
+  # Already installed? Then the line above changed nothing, so move it to the latest.
+  out="$(claude plugin update "$ID" </dev/null 2>&1)" || say "  ! could not check for a newer version: $out"
+  say "  ✓ agent and skills"
+}
+
+# Older versions copied or linked each skill into ~/.claude/skills. Left there,
+# every skill would show up twice. Only touch folders that are clearly ours.
+remove_old_copies() {
+  local name path removed=0
+  for name in $OLD_SKILLS; do
+    path="$SKILLS_DIR/$name"
+    if [ -L "$path" ]; then
+      case "$(readlink "$path")" in
+        */skills/"$name"|*/skills/"$name"/) ;;
+        *) continue ;;
+      esac
+      case "$(readlink "$path")" in *digispot*) rm "$path"; removed=$((removed + 1)) ;; esac
+    elif [ -f "$path/SKILL.md" ] && [ -f "$path/FOUNDATIONS.md" ] \
+      && head -1 "$path/FOUNDATIONS.md" | grep -q '^# SEO MCP Foundations'; then
+      rm -rf "$path"; removed=$((removed + 1))
     fi
-  else
-    echo "  ⚠ no .mcp.json — connect the Digispot Spider app (writes it) or add the Platform MCP manually"
+  done
+  [ "$removed" = 0 ] || say "  ✓ removed $removed skill(s) from the old install"
+}
+
+connect_platform() {
+  local key="${DIGISPOT_PLATFORM_KEY:-}"
+  if [ -z "$key" ]; then
+    if claude mcp get digispot-seo </dev/null 2>/dev/null | grep -q 'mcp\.digispot\.ai'; then
+      say "  ✓ Platform already connected, kept as it is"
+      return 0
+    fi
+    if ! { : </dev/tty; } 2>/dev/null; then
+      say "  - no Platform key set. Add one later with: /plugin configure $ID"
+      return 0
+    fi
+    say ""
+    say "Digispot Platform key (starts with mcp_). Create one at:"
+    say "    $KEY_URL"
+    printf 'Paste it here, or press Enter to skip: '
+    IFS= read -rs key </dev/tty || key=""
+    say ""
   fi
-
-  echo "Done — project setup for $PROJECT_DIR. Commit AGENTS.md to share routing with your team."
-  exit 0
-fi
-# --------------------------------------------------------------------------
-
-[ -f "$FOUNDATION" ] || { echo "✗ missing $FOUNDATION" >&2; exit 1; }
-mkdir -p "$DEST"
-
-echo "Installing Digispot SEO skills → $DEST  (mode: $INSTALL_MODE)"
-count=0
-for skill_dir in "$SKILLS_SRC"/*/; do
-  name="$(basename "$skill_dir")"
-  [ -f "$skill_dir/SKILL.md" ] || { echo "  ⚠ skip $name (no SKILL.md)"; continue; }
-
-  # 1. self-contain: generate the foundation copy beside the skill
-  cp "$FOUNDATION" "$skill_dir/FOUNDATIONS.md"
-
-  # 2. place it in the global skills dir
-  target="$DEST/$name"
-  rm -rf "$target"
-  if [ "$INSTALL_MODE" = "clone" ]; then
-    ln -s "$skill_dir" "$target"          # dev: edits in the clone go live
-  else
-    cp -R "$skill_dir" "$target"          # user: real files, no external dependency
+  key="$(printf '%s' "$key" | tr -d '[:space:]')"
+  if [ -z "$key" ]; then
+    say "  - skipped. Add one later with: /plugin configure $ID"
+    return 0
   fi
+  case "$key" in
+    mcp_*) ;;
+    *) say "  ! that isn't a Platform key (they start with mcp_), so it wasn't saved."
+       say "    Add it later with: /plugin configure $ID"; return 0 ;;
+  esac
+  case "$key" in *[!A-Za-z0-9_.-]*) say "  ! that key has unexpected characters, so it wasn't saved."; return 0 ;; esac
+  # stdin, not an argument: arguments are visible to other programs.
+  if printf '{"platform_key":"%s"}' "$key" | claude plugin configure "$ID" --values-stdin >/dev/null 2>&1; then
+    say "  ✓ Platform key saved"
+  else
+    say "  ! could not save the key. Add it in Claude Code with: /plugin configure $ID"
+  fi
+}
 
-  echo "  ✓ $name"
-  count=$((count + 1))
-done
+setup_project() {
+  local dir file begin end block
+  dir="$(cd "$1" && pwd)"; file="$dir/AGENTS.md"
+  begin='<!-- digispot-seo:begin'; end='<!-- digispot-seo:end -->'
+  block="$(claude plugin list --json </dev/null 2>/dev/null | tr ',' '\n' \
+    | grep -o '"installPath": *"[^"]*/digispot-ai/digispot/[^"]*"' | head -1 | sed 's/.*: *"//; s/"$//' || true)"
+  block="$block/_shared/AGENTS-template.md"
+  [ -f "$block" ] || fail "could not find the installed plugin's files"
 
-echo "Done — $count skill(s) installed. Restart Claude Code to pick them up."
-if [ "$INSTALL_MODE" = "clone" ]; then
-  echo "Note: skills are symlinked into this clone — keep it where it is, or re-run from elsewhere."
-  echo "Next: set up a site repo →  ./install.sh --project <path-to-site-repo>"
-else
-  echo "Next: set up a site repo →  $CACHE_DIR/install.sh --project <path-to-site-repo>"
-fi
+  if [ -f "$file" ] && grep -q "^$begin" "$file"; then
+    # Without the end marker, replacing the block would drop everything after it.
+    grep -q "^$end" "$file" || fail "$file has '$begin' but no '$end' line. Restore that line, or delete the block, and run this again."
+    awk -v tmpl="$block" -v begin="$begin" -v end="$end" '
+      index($0, begin) == 1 { skip = 1; while ((getline line < tmpl) > 0) print line; close(tmpl); next }
+      index($0, end) == 1   { skip = 0; next }
+      !skip { print }
+    ' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+  elif [ -f "$file" ]; then
+    { printf '\n'; cat "$block"; } >> "$file"
+  else
+    cp "$block" "$file"
+  fi
+  # Claude Code reads CLAUDE.md, not AGENTS.md.
+  if [ ! -f "$dir/CLAUDE.md" ]; then printf '@AGENTS.md\n' > "$dir/CLAUDE.md"
+  elif ! grep -q '^@AGENTS\.md' "$dir/CLAUDE.md"; then printf '\n@AGENTS.md\n' >> "$dir/CLAUDE.md"
+  fi
+  say "  ✓ $dir set up. Commit AGENTS.md and CLAUDE.md to share it with your team."
+}
+
+main "$@"

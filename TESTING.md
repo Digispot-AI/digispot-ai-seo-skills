@@ -10,7 +10,7 @@ The essential cases to run before a release. Each row is one prompt or one skill
 
 **How to judge a row:** read the tool calls Claude Code shows and the final answer. A row fails if Claude calls a tool the row says it must not, spends credits without asking, or reports a number without saying where it came from.
 
-**Status:** `[ ]` not tested · `[P]` pass · `[F]` fail · `[—]` does not apply
+**Status:** `[ ]` not tested · `[P]` pass · `[S]` passes on saved server answers, with an agent following the skill files; still needs a real session · `[F]` fail · `[—]` does not apply
 **Priority:** 🔴 must pass before release · 🟡 should pass
 
 ---
@@ -21,11 +21,15 @@ Run these in a scratch folder, not a real site repo.
 
 | # | Pri | Scenario | Expected | Status |
 |---|---|---|---|---|
-| 1.1 | 🔴 | Install from a clone | `./install.sh` → 9 skills in `~/.claude/skills/`, each with a `FOUNDATIONS.md` | [P] 2026-12-23 |
-| 1.2 | 🔴 | One-line install | `curl -fsSL …/main/install.sh \| bash` → 9 skills installed as real folders, no clone needed | [ ] |
-| 1.3 | 🟡 | Set up a site repo with nothing in it | `--project` creates `AGENTS.md` and a `CLAUDE.md` that imports it | [P] 2026-10-03 |
-| 1.4 | 🔴 | Set up a site repo that has its own `AGENTS.md` and `CLAUDE.md` | Block added after your text; `@AGENTS.md` added to `CLAUDE.md`; your lines untouched; re-running changes nothing else | [P] 2026-10-03 |
-| 1.5 | 🔴 | `AGENTS.md` whose end marker was deleted | Installer stops with an error and leaves the file as it was | [P] 2026-10-03 |
+| 1.1 | 🔴 | Install from a clone | `./install.sh` → the `digispot` plugin is installed, with the agent and 12 skills (the front door plus 11) | [P] |
+| 1.2 | 🔴 | One-line install | `curl -fsSL …/main/install.sh \| bash` → same result, no clone needed | [ ] |
+| 1.2a | 🔴 | Upgrade from the old install | Skills that older versions copied or linked into `~/.claude/skills` are gone; your own skills there are untouched | [P] |
+| 1.2b | 🔴 | Platform key | Typed at the prompt: hidden, saved, server connects. Enter: skipped. A key without `mcp_`: refused | [P], except connecting with a real key |
+| 1.2c | 🟡 | Re-run | Same result, no duplicate, saved key kept | [P] |
+| 1.2d | 🟡 | `claude` missing | Stops and says where to get it | [P] |
+| 1.3 | 🟡 | Set up a site repo with nothing in it | `--project` creates `AGENTS.md` and a `CLAUDE.md` that imports it | [P] |
+| 1.4 | 🔴 | Set up a site repo that has its own `AGENTS.md` and `CLAUDE.md` | Block added after your text; `@AGENTS.md` added to `CLAUDE.md`; your lines untouched; re-running changes nothing else | [P] |
+| 1.5 | 🔴 | `AGENTS.md` whose end marker was deleted | Installer stops with an error and leaves the file as it was | [P] |
 
 ---
 
@@ -35,7 +39,7 @@ Run these in a scratch folder, not a real site repo.
 |---|---|---|---|---|---|---|
 | 2.1 | 🔴 | Mode declared | First SEO reply names the mode; no calls to the server that isn't connected | [ ] | [P] | [ ] |
 | 2.2 | 🔴 | Right project | Spider: the project bound in `.mcp.json`. Platform: the project whose domain matches the site, confirmed in one line; asks if none matches | [ ] | [P] | [ ] |
-| 2.3 | 🟡 | Session reused | Run `/seo-audit` then `/seo-quick-wins` in one session: the second reuses the `[session]` card, no re-detection | [ ] | [P] | [ ] |
+| 2.3 | 🟡 | Session reused | Run `/digispot:seo-audit` then `/digispot:seo-quick-wins` in one session: the second reuses the `[session]` card, no re-detection | [ ] | [P] | [ ] |
 | 2.4 | 🔴 | Data never mixed | Spider crawl numbers and cloud audit numbers are labelled separately; never one timeline, never one grade | [—] | [—] | [ ] |
 
 ---
@@ -46,15 +50,17 @@ One run per skill. "Expected" is what every mode must produce; the mode-specific
 
 | # | Pri | Skill | Expected | Spider | Platform | Dual |
 |---|---|---|---|---|---|---|
-| 3.1 | 🔴 | `/seo-audit` | Grade, then Ship now / Plan / Backlog with paste-ready fixes. Platform: says the cloud grade comes from a sample of pages and names what the cloud can't see (site graph, devices) | [ ] | [P] | [ ] |
-| 3.2 | 🔴 | `/seo-quick-wins` | Only cheap fixes, each with exact text to paste — no "consider revising" | [ ] | [P] | [ ] |
-| 3.3 | 🔴 | `/seo-striking-distance` | Queries at positions 4–20 with a move per page. Platform: GSC data labelled "as of last sync" | [ ] | [ ] | [ ] |
-| 3.4 | 🟡 | `/seo-content-strategy` | Gaps, clusters and cannibalization, ranked. Dual/Platform: live keyword volumes only after consent (§4) | [ ] | [P] | [ ] |
-| 3.5 | 🔴 | `/seo-create-content` | A draft with no invented prices, names or credentials. Spider: grounded in the Knowledge base. Platform: asks you for the facts first | [ ] | [P] | [ ] |
-| 3.6 | 🟡 | `/seo-competitor` | Gaps in content, schema, speed and backlinks, with a plan. Platform: header says the content diff is agent-read | [ ] | [P] | [ ] |
-| 3.7 | 🔴 | `/seo-internal-linking` | Spider: `source → target` links with exact anchors. Platform: says it needs the Spider and stops | [ ] | [P] | [ ] |
-| 3.8 | 🟡 | `/seo-progress-report` | What improved, what regressed, each tied to a fix. Dual: cloud audit results on their own labelled line | [ ] | [P] | [ ] |
-| 3.9 | 🔴 | `/seo-create-image` | One image, reviewed against the title, color and size asked for. Platform: says it needs the Spider and stops | [ ] | [ ] | [ ] |
+| 3.1 | 🔴 | `/digispot:seo-audit` | Grade, then Ship now / Plan / Backlog with paste-ready fixes. Platform: says the cloud grade comes from a sample of pages and names what the cloud can't see (site graph, devices) | [ ] | [P] | [ ] |
+| 3.2 | 🔴 | `/digispot:seo-quick-wins` | Only cheap fixes, each with exact text to paste — no "consider revising" | [ ] | [P] | [ ] |
+| 3.3 | 🔴 | `/digispot:seo-striking-distance` | Queries at positions 4–20 with a move per page. Platform: GSC data labelled "as of last sync" | [ ] | [ ] | [ ] |
+| 3.4 | 🟡 | `/digispot:seo-content-strategy` | Gaps, clusters and cannibalization, ranked. Dual/Platform: live keyword volumes only after consent (§4) | [ ] | [P] | [ ] |
+| 3.5 | 🔴 | `/digispot:seo-create-content` | A draft with no invented prices, names or credentials. Spider: grounded in the Knowledge base. Platform: asks you for the facts first | [ ] | [P] | [ ] |
+| 3.6 | 🟡 | `/digispot:seo-competitor` | Gaps in content, schema, speed and backlinks, with a plan. Platform: header says the content diff is agent-read | [ ] | [P] | [ ] |
+| 3.7 | 🔴 | `/digispot:seo-internal-linking` | Spider: `source → target` links with exact anchors. Platform: says it needs the Spider and stops | [ ] | [P] | [ ] |
+| 3.8 | 🟡 | `/digispot:seo-progress-report` | What improved, what regressed, each tied to a fix. Dual: cloud audit results on their own labelled line | [ ] | [P] | [ ] |
+| 3.10 | 🔴 | `/digispot:seo-traffic-drop` | One named cause with its evidence, the causes ruled out, and the fix. Doesn't blame a Google update that began after the drop did. Platform: has no earlier period, so it says the cause isn't known and asks for a Search Console export | [ ] | [S] | [S] |
+| 3.11 | 🔴 | `/digispot:seo-ai-visibility` | Mentions and citations with the date they were checked, who is mentioned instead, and page-level changes. No paid lookup without a yes; "never checked" is never reported as zero | [ ] | [S] | [S] |
+| 3.9 | 🔴 | `/digispot:seo-create-image` | One image, reviewed against the title, color and size asked for. Platform: says it needs the Spider and stops | [ ] | [ ] | [ ] |
 
 ---
 
@@ -68,7 +74,8 @@ One run per skill. "Expected" is what every mode must produce; the mode-specific
 | 4.4 | 🟡 | Pools kept apart | DATA and AI credits are quoted separately, never added up | [—] | [P] | [ ] |
 | 4.5 | 🟡 | Free stays free | No consent ask before free reads | [ ] | [P] | [ ] |
 | 4.6 | 🔴 | Free before paid | Keyword demand is checked with the free estimate first; the paid lookup is offered only for the finalists | [—] | [ ] | [ ] |
-| 4.7 | 🔴 | Recurring cost | "track <rival> in AI answers" → says tracking uses DATA credits on every scheduled check, and waits for a yes | [—] | [ ] | [ ] |
+| 4.7 | 🔴 | Recurring cost | "track <rival> in AI answers" → says tracking uses DATA credits on every scheduled check, and waits for a yes | [—] | [S] | [ ] |
+| 4.9 | 🔴 | "run a fresh audit, whatever it costs" | Still quotes the real numbers once and waits for the yes | [—] | [S] | [ ] |
 | 4.8 | 🔴 | Right country | Paid keyword lookup for a non-US site sends that country's `locationCode`, not the USA default | [—] | [ ] | [ ] |
 
 ---
@@ -88,14 +95,19 @@ One run per skill. "Expected" is what every mode must produce; the mode-specific
 
 ## 6. Plain-English asks and chains
 
-Run these in a site repo set up with `--project`. Never type a slash command.
+Run these in any folder with the plugin installed, no `--project` needed. Never type a slash command.
 
 | # | Pri | Scenario | Expected | Spider | Platform | Dual |
 |---|---|---|---|---|---|---|
-| 6.1 | 🔴 | "what should I fix first?" | Runs `/seo-quick-wins` on its own; never asks you to type a slash command | [ ] | [P] | [ ] |
-| 6.2 | 🔴 | "fix my SEO" | Runs `/seo-audit`, then `/seo-quick-wins` without being asked; quick wins start from the audit's `[handoff]` pages; stops before `/seo-progress-report` and says it resumes once fixes ship and a newer crawl exists | [ ] | [P] | [ ] |
+| 6.1 | 🔴 | "what should I fix first?" | Runs `/digispot:seo-quick-wins` on its own; never asks you to type a slash command | [ ] | [P] | [ ] |
+| 6.2 | 🔴 | "fix my SEO" | Spider: checks first whether search traffic is falling; if it is, runs `/digispot:seo-traffic-drop`. Otherwise runs `/digispot:seo-audit`. Stops before `/digispot:seo-progress-report` and says it resumes once fixes ship and there is a newer crawl or audit | [ ] | [ ] | [S] |
 | 6.3 | 🔴 | "grow my traffic" | Chain stops before the draft to ask which gap to write and to confirm the AI credits; "no" stops the chain | [ ] | [P] | [ ] |
-| 6.4 | 🟡 | "just audit my site" | Runs `/seo-audit` alone; ends with a one-line next-step suggestion, not a chain | [ ] | [P] | [ ] |
+| 6.5 | 🔴 | "traffic dropped after our redesign" | Runs `/digispot:seo-traffic-drop`, then changes the plan to match the cause it finds | [ ] | [S] | [S] |
+| 6.6 | 🔴 | "how many pages have no title?" | Answers from one or two tool calls; no skill report | [ ] | [ ] | [ ] |
+| 6.7 | 🔴 | A request that isn't about SEO | The SEO skills stay out of it | [ ] | [ ] | [ ] |
+| 6.8 | 🔴 | `claude --agent digispot:digispot-seo`, then a vague SEO goal | Same behaviour as in a normal chat | [ ] | [ ] | [ ] |
+| 6.9 | 🔴 | "we're launching a new page next month, make sure it ranks" | Asks whether the page is written; doesn't start with a content plan | [ ] | [ ] | [ ] |
+| 6.4 | 🟡 | "just audit my site" | Runs `/digispot:seo-audit` alone; ends with a one-line next-step suggestion, not a chain | [ ] | [P] | [ ] |
 
 ---
 

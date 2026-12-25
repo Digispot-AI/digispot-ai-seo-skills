@@ -1,16 +1,16 @@
 ---
 name: seo-create-content
 description: Turn a content gap or target keyword into a publish-ready page draft with an on-brand cover image — runs the Spider's page-writer and Image Studio workflows, grounded in the owner's Knowledge base. Use when the plan exists and it's time to CREATE. For deciding what to write use seo-content-strategy; for fixing existing pages use seo-audit.
-trigger: /seo-create-content
+trigger: /digispot:seo-create-content
 ---
 
-# /seo-create-content
+# /digispot:seo-create-content
 
 Create, don't just diagnose: draft a new page (MDX) for a chosen content gap or
 keyword and generate its on-brand cover image, using the project's own workflow
 engine so results land inside Spider for review.
 
-**First, read `FOUNDATIONS.md` in this skill's folder** and resolve scope + crawl.
+**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope + crawl.
 
 ## When to use
 
@@ -18,8 +18,8 @@ engine so results land inside Spider for review.
 - "Write the page for X" / "draft this with an image".
 
 Reach for a sibling instead when: still deciding WHAT to write →
-`/seo-content-strategy`; improving an existing page's title/meta →
-`/seo-striking-distance` or the Title & Meta Refresh recipe.
+`/digispot:seo-content-strategy`; improving an existing page's title/meta →
+`/digispot:seo-striking-distance` or the Title & Meta Refresh recipe.
 
 ## Procedure
 
@@ -50,7 +50,7 @@ Reach for a sibling instead when: still deciding WHAT to write →
      `imageNote` and pick `coverStyle` from its listed values only
      (`list_workflows { workflowId }`); if not, suggest setting them up in the
      app's brand/settings page. For exact hex colors, title side or pixel size,
-     make the cover with `/seo-create-image`.
+     make the cover with `/digispot:seo-create-image`.
    If a preflight tool is not exposed by this MCP build, that's a version gap,
    not an error: name the missing capability, continue on the degraded path,
    and state what quality is lost.
@@ -126,10 +126,10 @@ Reach for a sibling instead when: still deciding WHAT to write →
    `imagePath` is app-internal and unreachable from outside: to place the cover
    in the site repo call `download_workflow_image { runId }` (Spider 1.0.8+;
    `format: png|jpeg` to convert) and use the absolute path it returns.
-   Open the downloaded cover and review it the way `/seo-create-image` step 6
+   Open the downloaded cover and review it the way `/digispot:seo-create-image` step 6
    does (title in empty space and readable, no stray text, the right colors).
    To redo only the cover, or for a cover with an exact title side, palette or
-   pixel size, use `/seo-create-image`.
+   pixel size, use `/digispot:seo-create-image`.
 8. **Review pass.** Read the produced draft against the knowledge context from
    step 2: flag any claim not grounded in owner facts, thin sections vs the
    gap's outline, and missing internal links to the cluster's existing pages
@@ -168,8 +168,8 @@ both.
 - A short review: grounded-facts check, gaps vs outline, internal links to add.
 - What the user should edit before publishing — never claim publish-ready
   without the owner reviewing facts.
-- A closing `[handoff]` line (FOUNDATIONS §0.5): `next: /seo-internal-linking`
-  (Spider) to wire the new page in, or `/seo-progress-report` once it's
+- A closing `[handoff]` line (FOUNDATIONS §0.5): `next: /digispot:seo-internal-linking`
+  (Spider) to wire the new page in, or `/digispot:seo-progress-report` once it's
   published and re-crawled; `pages:` the pages that should link to it;
   `queries:` its target keywords.
 

@@ -1,18 +1,18 @@
 ---
 name: seo-striking-distance
 description: Turn near-page-1 rankings (position 4-20 / striking distance) and high-traffic pages that have on-page issues into a concrete rank-gain plan. Use when GSC is connected and the goal is more organic traffic from queries you almost rank for. For cheap fixes regardless of rank use seo-quick-wins; for a full audit use seo-audit.
-trigger: /seo-striking-distance
+trigger: /digispot:seo-striking-distance
 ---
 
-# /seo-striking-distance
+# /digispot:seo-striking-distance
 
 The biggest growth lever on an established site: pages already ranking 4–20
 need a nudge, not a rewrite. This skill marries GSC rank data with on-page
 audit problems and outputs the specific moves to push them onto page 1.
 
-**First, read `FOUNDATIONS.md` in this skill's folder.** This skill **requires
+**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below).** This skill **requires
 GSC connected** — if `list_gsc_imports` / the GSC tools return no data, say so
-and suggest connecting GSC, then offer `/seo-audit` as the non-GSC fallback.
+and suggest connecting GSC, then offer `/digispot:seo-audit` as the non-GSC fallback.
 
 ## When to use
 
@@ -70,14 +70,14 @@ and suggest connecting GSC, then offer `/seo-audit` as the non-GSC fallback.
      LocalBusiness/Event/Breadcrumb); FAQ/HowTo are AEO/extraction wins, not
      rich-result wins (FOUNDATIONS §6).
    - **Beat the page ranking above you** — when the user asks *why* a competitor
-     outranks them for the target query, hand off to **`/seo-competitor`** (it runs
+     outranks them for the target query, hand off to **`/digispot:seo-competitor`** (it runs
      the `Competitor Page Comparison` workflow: your URL vs theirs → a point-by-point
      gap + plan).
 6. **Rank** by combined opportunity score; group **Ship now / Plan**.
 7. **Set up the measurement** (Spider 1.0.10+): offer to track the target queries with
    `add_tracked_keywords { keywords }` (free; confirm the list — it counts against the
    tier limit). `get_rank_tracking { filter: "striking-distance" }` then shows where they
-   sit after each check, and /seo-progress-report can prove the move.
+   sit after each check, and /digispot:seo-progress-report can prove the move.
 
 ## Platform modes (FOUNDATIONS §0.5–§0.6)
 
@@ -98,7 +98,7 @@ page dimension (FOUNDATIONS §0.5). Issue spine from
 `digispot_lookup_keyword_pulse { keyword, market }`. Lost: the precomputed traffic×issue join
 (`get_issues_with_traffic`) — do the join yourself across the two lists — and
 `get_link_insights` for the internal-links move (skip that prescription, or
-route to `/seo-internal-linking` which requires the Spider).
+route to `/digispot:seo-internal-linking` which requires the Spider).
 
 ## Output template
 
@@ -116,15 +116,15 @@ GSC window: <dates> · queries pos 4-20: <n> · opportunity pages: <n>
 - Schema → <JSON-LD block>
 **Expected:** push "<q1>" from pos <x> toward page 1.
 
-## Verify after shipping: re-crawl + watch GSC position → /seo-progress-report
+## Verify after shipping: re-crawl + watch GSC position → /digispot:seo-progress-report
 
-[handoff] from: /seo-striking-distance · next: /seo-content-strategy (or /seo-competitor if a rival is the blocker) · chain: <name or —> ·
+[handoff] from: /digispot:seo-striking-distance · next: /digispot:seo-content-strategy (or /digispot:seo-competitor if a rival is the blocker) · chain: <name or —> ·
           pages: <opportunity page urls> · queries: <target queries> · note: <queries no existing page can win → new content | —>
 ```
 
 ## Worked example
 
-> User: `/seo-striking-distance`
+> User: `/digispot:seo-striking-distance`
 
 1. Scope confirmed; `list_gsc_imports` → GSC present.
 2. `get_gsc_import_top_queries {strikingDistance:true}` → "<service> cost" sits

@@ -1,15 +1,15 @@
 ---
 name: seo-audit
 description: Run a full graded SEO audit of the Digispot-bound site and return an ROI-ranked, paste-ready fix plan. Use for a complete health check or baseline. Covers technical, duplicates/canonical, schema/AEO, mobile parity, and indexation as dimensions. For just the cheap wins use seo-quick-wins; for near-page-1 ranking gains use seo-striking-distance.
-trigger: /seo-audit
+trigger: /digispot:seo-audit
 ---
 
-# /seo-audit
+# /digispot:seo-audit
 
 The entry-point audit. Produces a graded baseline and a fix plan ranked by
 `traffic-at-risk × severity × ease`, with paste-ready remediations.
 
-**First, read `FOUNDATIONS.md` in this skill's folder** and follow its scope +
+**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and follow its scope +
 crawl-freshness protocol — every step below assumes it.
 
 ## When to use
@@ -18,9 +18,9 @@ crawl-freshness protocol — every step below assumes it.
 - A periodic full health check.
 - The user asks "audit the site" / "what's wrong with my SEO".
 
-Reach for a sibling instead when: only cheap wins matter → `/seo-quick-wins`;
-chasing rankings already near page 1 → `/seo-striking-distance`; the question is
-content → `/seo-content-strategy`; verifying past fixes → `/seo-progress-report`.
+Reach for a sibling instead when: only cheap wins matter → `/digispot:seo-quick-wins`;
+chasing rankings already near page 1 → `/digispot:seo-striking-distance`; the question is
+content → `/digispot:seo-content-strategy`; verifying past fixes → `/digispot:seo-progress-report`.
 
 ## Procedure
 
@@ -170,15 +170,15 @@ content → `/seo-content-strategy`; verifying past fixes → `/seo-progress-rep
 …
 
 ## Verify after shipping
-Re-crawl, then /seo-progress-report against crawl <date> to confirm fixes cleared.
+Re-crawl, then /digispot:seo-progress-report against crawl <date> to confirm fixes cleared.
 
-[handoff] from: /seo-audit · next: /seo-quick-wins · chain: <name or —> ·
+[handoff] from: /digispot:seo-audit · next: /digispot:seo-quick-wins · chain: <name or —> ·
           pages: <Top 5 urls> · queries: — · note: <the dominant theme, e.g. "mostly content gaps" | —>
 ```
 
 ## Worked example
 
-> User: `/seo-audit`
+> User: `/digispot:seo-audit`
 
 1. `get_mcp_scope` → "Auditing **Example Co**."
 2. `list_crawls {status:"completed",limit:5}` → newest is 2 days old → reuse it.

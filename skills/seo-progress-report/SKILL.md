@@ -1,24 +1,31 @@
 ---
 name: seo-progress-report
 description: Prove whether SEO fixes worked — compare two crawls (issues fixed vs new, score/page deltas) and overlay GSC/GA4 trends. Use after shipping fixes to verify gains, catch regressions, and report to stakeholders. For finding new problems use seo-audit; for the cheap-fix shortlist use seo-quick-wins.
-trigger: /seo-progress-report
+trigger: /digispot:seo-progress-report
 ---
 
-# /seo-progress-report
+# /digispot:seo-progress-report
 
 Close the loop. After fixes ship, this skill compares crawls and trends to show
 what actually improved, what regressed, and what's still open — the report you
 hand a stakeholder.
 
-**First, read `FOUNDATIONS.md` in this skill's folder** and resolve scope.
+**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope.
 
 ## When to use
 
-- After shipping fixes from `/seo-audit`, `/seo-quick-wins`, etc.
+- After shipping fixes from `/digispot:seo-audit`, `/digispot:seo-quick-wins`, etc.
 - Periodic stakeholder reporting ("are we winning?").
-- Suspected regression after a deploy.
+- Checking a deploy for regressions. Traffic already fell and nobody knows why? Use
+  `/digispot:seo-traffic-drop`.
 
 ## Procedure
+
+**Did one specific change work?** (new titles, one rewritten page) Lead with those pages'
+own numbers: `get_google_report { service: "gsc", url }` for equal periods before and
+after the change went live. Titles show in CTR, content in positions. Use the crawl
+comparison only to confirm the change is live. Under four weeks of data → say it is an
+early read. The full report below is for everything else.
 
 1. **Scope** (FOUNDATIONS §1). Confirm project, then open with
    `get_project_overview` for the current Pulse (scores and deltas, funnel, what
@@ -99,9 +106,9 @@ hand a stakeholder.
      `digispot_gsc_analytics` / `digispot_ga_analytics` /
      `digispot_google_summary`, labeled "as of last daily sync".
 6. **Explain dips before blaming the site:** if clicks/sessions fell in the
-   window, call `get_google_search_incidents` for that window. A dip aligned with
-   a Google **core/spam update** is Google-side — report it as such, don't
-   prescribe fixes for a regression the site didn't cause.
+   window, call `get_google_search_incidents` for that window. Blame a Google
+   update only if the dip began during or after it and is spread across many pages.
+   Anything else: `/digispot:seo-traffic-drop`.
 7. **Report:** what improved (tie each win to the fix that caused it), what
    regressed (flag as new "Ship now"), what's still open. Be honest — don't
    credit a fix the data doesn't support.
@@ -156,15 +163,15 @@ Score <a> → <b> (<+/-n>) · Issues fixed: <n> · New issues: <n> · Grade <x>�
 - Quality: Organic <a>→<b> (channel trend <↑/→/↓>) · serving-area geo share <x%> · <relevance note if geo is off-target>
 - <if a dip: "Aligns with <Month> Google <core/spam> update — Google-side, not a site regression">
 
-## Next: <re-run /seo-quick-wins on regressions | continue /seo-striking-distance>
+## Next: <re-run /digispot:seo-quick-wins on regressions | continue /digispot:seo-striking-distance>
 
-[handoff] from: /seo-progress-report · next: /seo-quick-wins | /seo-striking-distance | — · chain: <name or —> ·
+[handoff] from: /digispot:seo-progress-report · next: /digispot:seo-quick-wins | /digispot:seo-striking-distance | — · chain: <name or —> ·
           pages: <regressed or still-open urls> · queries: <queries that lost position | —> · note: —
 ```
 
 ## Worked example
 
-> User: `/seo-progress-report`
+> User: `/digispot:seo-progress-report`
 
 1. Scope confirmed.
 2. `list_crawls` → baseline = the crawl from before last week's fixes; latest =
@@ -177,4 +184,4 @@ Score <a> → <b> (<+/-n>) · Issues fixed: <n> · New issues: <n> · Grade <x>�
 6. Report credits the meta fix for the FAQ lift, flags the 2 new broken links as
    the next Ship-now, notes the new "how it works" page still isn't indexed
    (`get_url_inspection` → "Discovered, not indexed" → needs internal links →
-   route to `/seo-internal-linking`).
+   route to `/digispot:seo-internal-linking`).

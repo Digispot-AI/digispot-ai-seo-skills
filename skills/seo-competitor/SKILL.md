@@ -1,16 +1,16 @@
 ---
 name: seo-competitor
 description: Compare your page head-to-head against a competitor's ranking page and get a prioritized plan to beat them — point-by-point scores, content/schema/speed gaps, and the backlink gap. Also starts tracking a rival domain in the Spider (sitemap profile, no crawl) when the user names one. Use when a rival outranks you for a query and you want to know exactly why and what to change. For your own near-page-1 pushes use seo-striking-distance; for a full site audit use seo-audit.
-trigger: /seo-competitor
+trigger: /digispot:seo-competitor
 ---
 
-# /seo-competitor
+# /digispot:seo-competitor
 
 The head-to-head. Given your page and a competitor's page (the one outranking you
 for a query you care about), this skill runs the comparison workflow and turns the
 diff into a concrete "beat them" plan — what to add, fix, and earn.
 
-**First, read `FOUNDATIONS.md` in this skill's folder.** This skill is driven by a
+**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below).** This skill is driven by a
 **workflow** (`Competitor Page Comparison`), so follow the FOUNDATIONS §4 workflow
 pattern (list → match by name → run → poll) and its **diagnose-vs-produce** consent
 rule — the comparison drives crawl + AI and (with backlinks) cloud credits.
@@ -24,8 +24,8 @@ rule — the comparison drives crawl + AI and (with backlinks) cloud credits.
   (Spider 1.0.9+, `add_competitor`), then compare pages as above.
 
 Reach for a sibling instead when: the goal is pushing your own pos-4–20 pages and
-links are only part of it → `/seo-striking-distance`; you want a full site health
-check → `/seo-audit`; you need the backlink profile of *your* site alone →
+links are only part of it → `/digispot:seo-striking-distance`; you want a full site health
+check → `/digispot:seo-audit`; you need the backlink profile of *your* site alone →
 `get_backlinks` (free, cached, no workflow and no credits).
 
 ## Procedure
@@ -125,7 +125,10 @@ cannot):
   consent with numbers first).
 
 **Platform-only floor** (no Spider workflow): run the comparison yourself —
-you are the AI the workflow would have called:
+you are the AI the workflow would have called.
+Your page: `digispot_gsc_analytics` and `digispot_audit_pages`, or the site itself. The
+rival's page: the user's link, or a web search for the query. No page of yours on the
+topic is a finding, not a dead end: compare the rival against what you'd need to write.
 1. Fetch both pages and diff them point-by-point: title/meta, heading outline,
    entities/questions covered, schema present (extract the JSON-LD), internal
    anchor usage, word count/depth.
@@ -159,15 +162,15 @@ Overall: you <n>/100 · them <m>/100   ·   backlinks: you <x> refdomains · the
 - Backlink gap: them <y> vs you <x> referring domains → <how to close: digital PR,
   the specific sources linking to them worth pursuing>
 
-## Verify after shipping: re-crawl your page → /seo-progress-report; re-run /seo-competitor to confirm the gap closed.
+## Verify after shipping: re-crawl your page → /digispot:seo-progress-report; re-run /digispot:seo-competitor to confirm the gap closed.
 
-[handoff] from: /seo-competitor · next: /seo-content-strategy · chain: <name or —> ·
+[handoff] from: /digispot:seo-competitor · next: /digispot:seo-content-strategy · chain: <name or —> ·
           pages: <urlA> · queries: <the contested query> · note: <topics/entities they cover and you don't>
 ```
 
 ## Worked example
 
-> User: `/seo-competitor` — "example.com/pricing is beaten by rival.com/pricing for `<service> cost` — and start tracking rival.com"
+> User: `/digispot:seo-competitor` — "example.com/pricing is beaten by rival.com/pricing for `<service> cost` — and start tracking rival.com"
 
 1. Scope confirmed.
 1b. User confirmed the domain → `add_competitor { url: "rival.com" }` → "Now tracking

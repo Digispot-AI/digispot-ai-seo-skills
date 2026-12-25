@@ -1,15 +1,15 @@
 ---
 name: seo-quick-wins
 description: Find the highest-impact, lowest-effort SEO fixes to ship this week — ROI-ranked quick wins with paste-ready remediations. Use when the user wants fast results or a "what should I fix first" shortlist. For a full graded audit use seo-audit; for ranking gains near page 1 use seo-striking-distance.
-trigger: /seo-quick-wins
+trigger: /digispot:seo-quick-wins
 ---
 
-# /seo-quick-wins
+# /digispot:seo-quick-wins
 
 A tight, ship-this-week shortlist. Maximize `traffic-at-risk × severity × ease`
 while filtering hard for **high ease** (edits done in minutes, not sprints).
 
-**First, read `FOUNDATIONS.md` in this skill's folder** and follow its scope +
+**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and follow its scope +
 crawl-freshness protocol.
 
 ## When to use
@@ -18,7 +18,7 @@ crawl-freshness protocol.
 - Limited time or a stakeholder who needs visible movement quickly.
 
 Reach for a sibling instead when: the user wants the *complete* picture →
-`/seo-audit`; the wins require new content → `/seo-content-strategy`.
+`/digispot:seo-audit`; the wins require new content → `/digispot:seo-content-strategy`.
 
 ## Procedure
 
@@ -31,7 +31,7 @@ Reach for a sibling instead when: the user wants the *complete* picture →
 3. **Filter for ease.** Keep only fixes that are genuinely cheap: title/meta
    edits, a canonical tag, one redirect, an alt text, a missing H1, an internal
    link. Drop anything needing new content or template/re-architecture work
-   (that belongs in `/seo-audit` Plan/Backlog or `/seo-content-strategy`).
+   (that belongs in `/digispot:seo-audit` Plan/Backlog or `/digispot:seo-content-strategy`).
    To pinpoint these precisely instead of eyeballing, use `list_pages` filters:
    `{ hasMissingMetaDesc:true }`, `{ titleStatus:"missing,duplicate" }`,
    `{ h1Status:"missing" }` — each returns the exact paste-target pages, and
@@ -81,15 +81,15 @@ Ranked by ROI · all shippable this week · GSC signal: <on/off>
 2. …
 
 ## Est. total traffic at stake: ~<clicks>/mo across <n> fixes
-## Verify after shipping: re-crawl → /seo-progress-report
+## Verify after shipping: re-crawl → /digispot:seo-progress-report
 
-[handoff] from: /seo-quick-wins · next: /seo-progress-report · chain: <name or —> ·
+[handoff] from: /digispot:seo-quick-wins · next: /digispot:seo-progress-report · chain: <name or —> ·
           pages: <urls of the fixes above> · queries: — · note: run after the fixes ship and a newer crawl exists
 ```
 
 ## Worked example
 
-> User: `/seo-quick-wins`
+> User: `/digispot:seo-quick-wins`
 
 1. `get_mcp_scope` → confirms project. `list_crawls` → reuse 1-day-old crawl.
 2. `get_quick_wins {limit:20}` → 14 wins. `get_high_traffic_at_risk` → the FAQ

@@ -1,19 +1,24 @@
-# Digispot AI SEO Skills
+# Digispot SEO for Claude Code
 
-Proven Claude Code **skills** that drive [Digispot AI](https://digispot.ai)'s MCP
-servers like a senior SEO consultant — ROI-ranked, traffic-weighted, paste-ready
-fixes for **any website, any industry**.
+An SEO agent for your website, with 11 skills behind it. Ask for anything in plain
+English. The agent works out the goal, pulls real data from
+[Digispot AI](https://digispot.ai), runs the right skills in order, and hands you
+fixes you can paste: titles, meta, JSON-LD, redirect maps, internal links, drafts.
 
-Invoke a skill, and Claude runs a disciplined workflow against the live MCP:
-detect what's connected → resolve the project → find or run the right audit →
-pull the data → rank by `traffic-at-risk × severity × ease` → hand you exact
-fixes (titles, meta, JSON-LD, redirect maps, internal-link targets) you can paste.
+```bash
+curl -fsSL https://raw.githubusercontent.com/digispot-ai/digispot-ai-seo-skills/main/install.sh | bash
+```
 
-The skills speak to **two** Digispot MCP servers and adapt to whichever you have:
-the **Spider** desktop app (deep local crawls, live GSC/GA4, site graph,
-workflows) and the **Platform** cloud API (cloud audit history, live keyword
-volumes, backlink intelligence, CrUX/PageSpeed on any URL, AI drafts). Either
-alone works; together is best.
+Then restart Claude Code and ask:
+
+- "What should I fix first on my site?"
+- "Traffic dropped after our redesign. Find out why."
+- "Do we show up in ChatGPT?"
+
+It works with **two** Digispot servers and adapts to whichever you have: the
+**Spider** desktop app (deep local crawls, live GSC/GA4, site graph, workflows) and
+the **Platform** cloud (audit history, live keyword volumes, backlinks, AI drafts).
+Either alone works; together is best.
 
 > **Get the app → [downloads.digispot.ai](https://downloads.digispot.ai/)** ·
 > **or a Platform token →** app.digispot.ai/settings/connected-apps/mcp
@@ -21,22 +26,22 @@ alone works; together is best.
 ## How it works
 
 ```
-1. Connect at least one Digispot MCP server
-     Spider   → download the desktop app; it crawls your site and exposes the
-                `digispot-spider` MCP, bound to your project via .mcp.json (--project)
-     Platform → add the cloud MCP with an `mcp_` token from app.digispot.ai
-2. Install the skills — one line, no clone (see Install below)
-     curl -fsSL https://raw.githubusercontent.com/digispot-ai/digispot-ai-seo-skills/main/install.sh | bash
-3. (Recommended) ~/.digispot/seo-skills/install.sh --project <your-site-repo>
-     Drops an AGENTS.md routing block into the site repo so any agent session
-     there routes SEO asks to the right skill and detects your setup once.
-4. Ask in plain English — e.g. "fix my SEO" — or invoke a skill directly
-     Claude picks the skill (or a chain of them), drives the MCP and hands you
-     a ranked, paste-ready fix plan.
+Your request → the agent → understands the goal
+                         → checks what is connected and what data exists
+                         → plans, runs skills or tools, changes the plan if the data disagrees
+                         → asks you only for credits, choices, or fixes to ship
+                         → findings, fixes, one next step
 ```
 
-Works the same on an e-commerce store, a SaaS site, a local-business site, a
-publisher, or a docs site — nothing in the skills is tied to a vertical.
+There are two ways in, with the same behaviour:
+
+| | |
+|---|---|
+| **Any chat** | Just ask. SEO requests go to the `/digispot:seo` front door automatically. |
+| **A session only about SEO** | `claude --agent digispot:digispot-seo` |
+
+Nothing is tied to an industry: it works the same for a store, a SaaS site, a local
+business, a publisher or a docs site.
 
 ## The two servers
 
@@ -47,7 +52,7 @@ Mode is detected once per session — see
 |---|---|---|
 | Brings | Deep local crawls, live GSC/GA4, site graph, device parity, workflows | Cloud audit history, live keyword volumes, backlink intel, CrUX/PageSpeed on any URL, AI drafts |
 | Cost | Free reads | Free reads + a few **credit-metered** tools |
-| Alone? | ✅ Full classic experience | ✅ 7 of 9 skills run cloud-only; `/seo-internal-linking` and `/seo-create-image` need the Spider |
+| Alone? | ✅ Full classic experience | ✅ 9 of 11 skills run cloud-only; `/digispot:seo-internal-linking` and `/digispot:seo-create-image` need the Spider |
 
 **Three modes:** *dual* (Spider leads, Platform upgrades slot in), *spider-only*,
 *platform-only*. Skills degrade honestly — when a capability doesn't exist on the
@@ -90,68 +95,79 @@ unused credits. Full rules: [`_shared/seo-mcp-foundations.md`](_shared/seo-mcp-f
 - **At least one of:**
   - The **Digispot AI Spider** desktop app
     ([downloads.digispot.ai](https://downloads.digispot.ai/)) — the
-    `digispot-spider` MCP server, bound to one project per repo via `--project`
-    in `.mcp.json`.
+    `digispot-spider` MCP server, bound to one project per repo in `.mcp.json`.
   - The **Digispot Platform** MCP — an `mcp_` token from
-    app.digispot.ai/settings/connected-apps/mcp, configured as a second MCP server.
-- Claude Code with the server(s) in the repo's `.mcp.json`.
+    app.digispot.ai/settings/connected-apps/mcp. The installer asks for it.
+- [Claude Code](https://claude.com/claude-code).
 - For traffic-weighted ranking: Google Search Console / GA4 connected in
   Digispot. Without it the skills still work, ranking by severity × ease.
 
 ## Install
 
-No clone required:
-
 ```bash
 curl -fsSL https://raw.githubusercontent.com/digispot-ai/digispot-ai-seo-skills/main/install.sh | bash
 ```
 
-That downloads a source snapshot to `~/.digispot/seo-skills` and installs the
-skills as real folders in `~/.claude/skills` — self-contained, nothing to keep
-around. Re-run the same line any time to update.
+The script installs the `digispot` plugin, asks for your Platform key (press Enter to
+skip), and removes the skills that older versions copied into `~/.claude/skills`.
+Re-run it any time to update.
 
-Then wire up each site repo (one line per repo, safe to re-run):
+Prefer Claude Code's own commands? This does the same, and asks for the key in the
+plugin's settings:
 
-```bash
-~/.digispot/seo-skills/install.sh --project ~/code/my-site
+```
+/plugin marketplace add digispot-ai/digispot-ai-seo-skills
+/plugin install digispot@digispot-ai
 ```
 
+**Connect your data**
+
+| Server | How |
+|---|---|
+| **Platform** | Create a key at [app.digispot.ai](https://app.digispot.ai/settings/connected-apps/mcp). Paste it when the installer asks, or later with `/plugin configure digispot@digispot-ai`. Claude Code keeps it in its credential store. |
+| **Spider** | Open your project in the app, choose **Connect AI agent**, and run what it shows in your site's folder. |
+
+Without a key, Claude Code lists the Platform server as failed. That is harmless if you
+only use the Spider.
+
+**Using other AI tools in the same repo?** `./install.sh --project ~/code/my-site`, from
+a clone, adds a short marked block to that repo's `AGENTS.md`. Your own text is kept.
+
 <details>
-<summary>Working on the skills themselves? Install from a clone instead.</summary>
+<summary>Working on the plugin itself</summary>
 
 ```bash
 git clone https://github.com/digispot-ai/digispot-ai-seo-skills
 cd digispot-ai-seo-skills
-./install.sh                            # symlinks each skill back into the clone
-./install.sh --project ~/code/my-site
+./install.sh --no-key                   # installs the plugin from your clone
+claude plugin validate .
 ```
 
-Clone mode **symlinks** so your edits are live — keep the clone where it is.
-Piped mode **copies**, so there's nothing to break.
+Raise `version` in `.claude-plugin/plugin.json` for every release, or users won't get
+the update.
 </details>
-
-Both forms are idempotent; `--project` only rewrites its own marked block, so
-your existing `AGENTS.md` content is kept. Restart Claude Code to load the
-skills. `CLAUDE_SKILLS_DIR` overrides the install target and
-`DIGISPOT_SKILLS_HOME` the snapshot location. Commit the generated `AGENTS.md`
-to share routing with your team.
 
 ## The skills
 
+You never need these names; the agent picks them. They are here if you want to call one.
+
 | Skill | Use it when you want to… |
 |---|---|
-| **`/seo-audit`** | Run a full, graded audit and get a ranked fix plan. The entry point. Covers technical, duplicates/canonical, schema/AEO, mobile parity, indexation as audit dimensions. |
-| **`/seo-quick-wins`** | Find the highest-impact, lowest-effort fixes to ship *this week*. |
-| **`/seo-striking-distance`** | Turn position-4–20 rankings + high-traffic-at-risk pages into a rank-gain plan. The biggest growth lever. |
-| **`/seo-content-strategy`** | Find content gaps, build a topic-cluster / topical-authority map, and kill keyword cannibalization. Checks demand with free keyword estimates, then live volumes when the Platform is connected. |
-| **`/seo-create-content`** | Turn a chosen gap or keyword into a publish-ready page draft with an on-brand cover image, grounded in the owner's Knowledge base when the Spider is connected. |
-| **`/seo-create-image`** | Generate or edit one on-brand image (blog cover with a readable title, working scene with the owner's real people, or product shot) with exact title side, colors and size, then review it before handing it over. *(Spider required.)* |
-| **`/seo-internal-linking`** | Fix orphans, deep pages, and weak anchors — get an exact internal-link plan from the site graph. *(Spider required.)* |
-| **`/seo-competitor`** | Compare your page head-to-head against a competitor's ranking page — point-by-point gaps + a prioritized plan to beat them, including the backlink gap and free field/lab speed data on *their* URL. Can also start tracking a rival domain in the Spider. |
-| **`/seo-progress-report`** | Compare audits + GSC/GA4 trends to prove which fixes worked and what regressed. |
+| **`/digispot:seo`** | The front door: any goal, in any words. |
+| **`/digispot:seo-audit`** | Run a full, graded audit and get a ranked fix plan. The entry point. Covers technical, duplicates/canonical, schema/AEO, mobile parity, indexation as audit dimensions. |
+| **`/digispot:seo-quick-wins`** | Find the highest-impact, lowest-effort fixes to ship *this week*. |
+| **`/digispot:seo-striking-distance`** | Turn position-4–20 rankings + high-traffic-at-risk pages into a rank-gain plan. The biggest growth lever. |
+| **`/digispot:seo-content-strategy`** | Find content gaps, build a topic-cluster / topical-authority map, and kill keyword cannibalization. Checks demand with free keyword estimates, then live volumes when the Platform is connected. |
+| **`/digispot:seo-create-content`** | Turn a chosen gap or keyword into a publish-ready page draft with an on-brand cover image, grounded in the owner's Knowledge base when the Spider is connected. |
+| **`/digispot:seo-create-image`** | Generate or edit one on-brand image (blog cover with a readable title, working scene with the owner's real people, or product shot) with exact title side, colors and size, then review it before handing it over. *(Spider required.)* |
+| **`/digispot:seo-internal-linking`** | Fix orphans, deep pages, and weak anchors — get an exact internal-link plan from the site graph. *(Spider required.)* |
+| **`/digispot:seo-competitor`** | Compare your page head-to-head against a competitor's ranking page — point-by-point gaps + a prioritized plan to beat them, including the backlink gap and free field/lab speed data on *their* URL. Can also start tracking a rival domain in the Spider. |
+| **`/digispot:seo-traffic-drop`** | Find out why traffic or rankings fell: tracking, Google, the site, or demand. |
+| **`/digispot:seo-ai-visibility`** | See whether ChatGPT and Google's AI answers mention you, who they mention instead, and what to change. |
+| **`/digispot:seo-progress-report`** | Compare audits + GSC/GA4 trends to prove which fixes worked and what regressed. |
 
-All nine share one operating procedure: [`_shared/seo-mcp-foundations.md`](_shared/seo-mcp-foundations.md)
-(copied into each skill at install time so it travels self-contained). Several skills
+All of them share one operating procedure: [`_shared/seo-mcp-foundations.md`](_shared/seo-mcp-foundations.md).
+Several skills
 can also **run workflows** — curated recipes that *produce* things (AI title/meta and blog
 drafts, a competitor comparison, a backlink profile, a combined GSC+GA4 report) — not just
 read audit data. These are actions: a skill names what a workflow will do (and that it uses
@@ -162,33 +178,27 @@ available too — same consent discipline.
 ## Recommended engagement flow
 
 ```
-1. /seo-audit            → graded baseline + ranked fix plan
-2. /seo-quick-wins       → ship the cheap high-ROI fixes first
-3. /seo-striking-distance→ chase the near-page-1 traffic
-4. /seo-competitor       → when a rival outranks a page, see why + how to beat them
-5. /seo-content-strategy → plan the content that builds authority
-6. /seo-create-content   → draft the top-priority page from that plan
-7. /seo-internal-linking → wire the new + orphaned pages in
+1. /digispot:seo-audit            → graded baseline + ranked fix plan
+2. /digispot:seo-quick-wins       → ship the cheap high-ROI fixes first
+3. /digispot:seo-striking-distance→ chase the near-page-1 traffic
+4. /digispot:seo-competitor       → when a rival outranks a page, see why + how to beat them
+5. /digispot:seo-content-strategy → plan the content that builds authority
+6. /digispot:seo-create-content   → draft the top-priority page from that plan
+7. /digispot:seo-internal-linking → wire the new + orphaned pages in
    …ship fixes…
-8. /seo-progress-report  → re-audit, prove the gains, find regressions → loop
+8. /digispot:seo-progress-report  → re-audit, prove the gains, find regressions → loop
 ```
 
-Running `./install.sh --project <site-repo>` also drops an **`AGENTS.md` routing
-block** into the repo, so a plain-English ask ("traffic dropped, help") routes to
-the right skill without you remembering the slash command — and the session
-detects which servers are connected once, up front. Commit it and your whole
-team gets the same routing.
-
-Multi-step asks run as a **chain**, with no slash commands: "fix my SEO" runs
-`/seo-audit` → `/seo-quick-wins`, then `/seo-progress-report` once your fixes
-ship. Each skill ends with a `[handoff]` line, so the next one starts from the
-pages and queries the last one found. A chain pauses only to ask before spending
-credits, for a choice only you can make, or while you ship fixes.
+Multi-step asks run as a **chain**, with no slash commands: "fix my SEO" checks for a
+traffic drop, audits the site, waits for you to ship the first fixes, then proves what
+worked. It stops for credits, for choices only you can make, and for work you have to ship.
 
 ## Design notes
 
-- **9 focused skills, not 20** — granular sub-areas (duplicates, schema, mobile,
-  sitemap) overlap in the router, so they live as *dimensions inside `/seo-audit`*.
+- **An agent in your chat, not in the background** — a background agent can't ask you
+  anything, so it couldn't get your yes before spending credits.
+- **11 focused skills, not 20** — granular sub-areas (duplicates, schema, mobile,
+  sitemap) overlap in the router, so they live as *dimensions inside `/digispot:seo-audit`*.
   Competitor comparison earns its own skill because it takes a different input
   (a rival URL) and produces a different deliverable (a beat-them plan).
 - **Diagnose + propose by default** — skills never edit your site repo unless you

@@ -1,10 +1,10 @@
 ---
 name: seo-create-image
 description: Generate an on-brand image with the Spider's Image Studio — a blog cover with a readable title, a working scene with the owner's real people, or a product shot — with exact layout, colors and size, then check it before handing it over. Use when the user wants an image on its own (a cover for an existing post, a hero, a product visual). For a new page plus its cover in one go use seo-create-content.
-trigger: /seo-create-image
+trigger: /digispot:seo-create-image
 ---
 
-# /seo-create-image
+# /digispot:seo-create-image
 
 Produce one publish-ready image through the Spider's **Image Studio** (the
 "AI - Image Studio" workflow), on the owner's own image key, and review it before
@@ -17,7 +17,7 @@ MCP client (Claude Desktop, Claude Code, Cursor, …). Image tools return an inl
 **preview image** with their result; if your client cannot display images, give
 the user the saved file path and ask them to check the points in step 6.
 
-**First, read `FOUNDATIONS.md` in this skill's folder** and resolve scope (§1).
+**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope (§1).
 No crawl is needed for an image.
 
 > **Requires the Spider.** Image Studio over MCP is a Spider capability. In
@@ -30,7 +30,7 @@ No crawl is needed for an image.
   shot of the 500 ml bottle", "the doctor with a patient in our clinic".
 
 Reach for a sibling instead when the page itself does not exist yet →
-`/seo-create-content` (it writes the page and its cover together).
+`/digispot:seo-create-content` (it writes the page and its cover together).
 
 ## Procedure
 
