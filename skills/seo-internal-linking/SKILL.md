@@ -15,8 +15,8 @@ produces a precise `source → target` link plan with anchor text.
 > **Requires the Spider.** The site graph and link-insight engine are local-app
 > capabilities; the Platform has no equivalent yet. In platform-only mode
 > (FOUNDATIONS §0.5), say exactly that, point the user to the Spider app
-> (downloads.digispot.ai), and stop — do not improvise a link plan from issue
-> lists.
+> (https://digispot.ai/products/digispot-ai-seo-spider), and stop — do
+> not improvise a link plan from issue lists.
 
 ## When to use
 

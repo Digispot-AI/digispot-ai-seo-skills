@@ -22,7 +22,7 @@ No crawl is needed for an image.
 
 > **Requires the Spider.** Image Studio over MCP is a Spider capability. In
 > platform-only mode (FOUNDATIONS §0.5) say exactly that, point the user to the
-> Spider app (downloads.digispot.ai), and stop.
+> Spider app (https://digispot.ai/products/digispot-ai-seo-spider), and stop.
 
 ## When to use
 

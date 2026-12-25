@@ -95,9 +95,12 @@ and suggest connecting GSC, then offer `/digispot:seo-audit` as the non-GSC fall
   `digispot_lookup_crux` on the page ranking above you.
 
 **Platform-only floor** (no Spider, needs cached GSC on the Platform):
-`digispot_gsc_analytics` returns query rows *with position* — filter to 4–20
-yourself (labeled "as of last sync"). Rows are query-level only — there is no
-page dimension (FOUNDATIONS §0.5). Issue spine from
+`digispot_gsc_analytics` (labeled "as of last sync"). If it lists `minPosition`, ask
+for `{ minPosition: 4, maxPosition: 20, sortBy: "impressions", limit: 50 }`, then the
+same with `dimension: "page"`. If it doesn't, it returns the top 10 queries by clicks
+and no pages: filter those to 4–20 yourself and say the list is partial
+(FOUNDATIONS §0.5). No row links a query to its page: match them by reading the page,
+and say when it is your match. Issue spine from
 `digispot_seo_insights` + `digispot_audit_issues`; per-page diagnosis via
 `digispot_audit_issues { projectId, pageUrl }`; free demand estimates via
 `digispot_lookup_keyword_pulse { keyword, market }`. Lost: the precomputed traffic×issue join

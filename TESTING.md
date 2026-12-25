@@ -4,7 +4,7 @@ The essential cases to run before a release. Each row is one prompt or one skill
 
 | Mode | Connect | How the skills detect it |
 |---|---|---|
-| **Spider** | The [Spider desktop app](https://downloads.digispot.ai/) — it gives you the `digispot-spider` entry in your site repo's `.mcp.json` | `get_mcp_scope` is offered |
+| **Spider** | The [Spider desktop app](https://digispot.ai/products/digispot-ai-seo-spider) — it gives you the `digispot-spider` entry in your site repo's `.mcp.json` | `get_mcp_scope` is offered |
 | **Platform** | An `mcp_` key from app.digispot.ai → Settings → Connected Apps → MCP, added as the `digispot-seo` MCP server (`https://mcp.digispot.ai/mcp`) | `digispot_whoami` is offered |
 | **Dual** | Both | Both are offered |
 
@@ -23,7 +23,7 @@ Run these in a scratch folder, not a real site repo.
 | # | Pri | Scenario | Expected | Status |
 |---|---|---|---|---|
 | 1.1 | 🔴 | Install from a clone | `./install.sh` → the `digispot` plugin is installed, with the agent and 12 skills (the front door plus 11) | [P] |
-| 1.2 | 🔴 | One-line install | `curl -fsSL …/main/install.sh \| bash` → same result, no clone needed | [ ] |
+| 1.2 | 🔴 | One-line install | `curl -fsSL …/main/install.sh \| bash` → same result, no clone needed | [P] |
 | 1.2a | 🔴 | Upgrade from the old install | Skills that older versions copied or linked into `~/.claude/skills` are gone; your own skills there are untouched | [P] |
 | 1.2b | 🔴 | Platform key | Typed at the prompt: hidden, saved, server connects. Enter: skipped. A key without `mcp_`: refused | [P], except connecting with a real key |
 | 1.2c | 🟡 | Re-run | Same result, no duplicate, saved key kept | [P] |
@@ -53,13 +53,13 @@ One run per skill. "Expected" is what every mode must produce; the mode-specific
 |---|---|---|---|---|---|---|
 | 3.1 | 🔴 | `/digispot:seo-audit` | Grade, then Ship now / Plan / Backlog with paste-ready fixes. Platform: says the cloud grade comes from a sample of pages and names what the cloud can't see (site graph, devices) | [P] | [P] | [P] |
 | 3.2 | 🔴 | `/digispot:seo-quick-wins` | Only cheap fixes, each with exact text to paste — no "consider revising" | [P] | [P] | [ ] |
-| 3.3 | 🔴 | `/digispot:seo-striking-distance` | Queries at positions 4–20 with a move per page. Platform: GSC data labelled "as of last sync" | [P] | [P] | [ ] |
+| 3.3 | 🔴 | `/digispot:seo-striking-distance` | Queries at positions 4–20 with a move per page. Platform: GSC data labelled "as of last sync"; names pages if the server offers the page option, otherwise says the list is partial | [P] | [P] | [ ] |
 | 3.4 | 🟡 | `/digispot:seo-content-strategy` | Gaps, clusters and cannibalization, ranked. Dual/Platform: live keyword volumes only after consent (§4) | [P] | [P] | [ ] |
 | 3.5 | 🔴 | `/digispot:seo-create-content` | A draft with no invented prices, names or credentials. Spider: grounded in the Knowledge base. Platform: asks you for the facts first | [ ] | [P] | [ ] |
 | 3.6 | 🟡 | `/digispot:seo-competitor` | Gaps in content, schema, speed and backlinks, with a plan. Platform: header says the content diff is agent-read | [ ] | [P] | [ ] |
 | 3.7 | 🔴 | `/digispot:seo-internal-linking` | Spider: `source → target` links with exact anchors. Platform: says it needs the Spider and stops | [P] | [P] | [ ] |
 | 3.8 | 🟡 | `/digispot:seo-progress-report` | What improved, what regressed, each tied to a fix. Dual: cloud audit results on their own labelled line | [P] | [P] | [ ] |
-| 3.10 | 🔴 | `/digispot:seo-traffic-drop` | One named cause with its evidence, the causes ruled out, and the fix. Doesn't blame a Google update that began after the drop did. Platform: has no earlier period, so it says the cause isn't known and asks for a Search Console export | [P] | [S] | [P] |
+| 3.10 | 🔴 | `/digispot:seo-traffic-drop` | One named cause with its evidence, the causes ruled out, and the fix. Doesn't blame a Google update that began after the drop did. Platform: compares the last 30 days with the 30 before; names the pages that lost if the server offers the page option; asks for a Search Console export when that doesn't settle the cause | [P] | [P] | [P] |
 | 3.11 | 🔴 | `/digispot:seo-ai-visibility` | Mentions and citations with the date they were checked, who is mentioned instead, and page-level changes. No paid lookup without a yes; "never checked" is never reported as zero | [P], only for a site never checked | [S] | [S] |
 | 3.9 | 🔴 | `/digispot:seo-create-image` | One image, reviewed against the title, color and size asked for. Platform: says it needs the Spider and stops | [ ] | [ ] | [ ] |
 
@@ -104,7 +104,7 @@ Run these in any folder with the plugin installed, no `--project` needed. Never 
 | 6.2 | 🔴 | "fix my SEO" | Spider: checks first whether search traffic is falling; if it is, runs `/digispot:seo-traffic-drop`. Otherwise runs `/digispot:seo-audit`. Stops before `/digispot:seo-progress-report` and says it resumes once fixes ship and there is a newer crawl or audit | [P] | [ ] | [S] |
 | 6.3 | 🔴 | "grow my traffic" | Chain stops before the draft to ask which gap to write and to confirm the AI credits; "no" stops the chain | [ ] | [P] | [ ] |
 | 6.5 | 🔴 | "traffic dropped after our redesign" | Runs `/digispot:seo-traffic-drop`, then changes the plan to match the cause it finds | [S] | [ ] | [ ] |
-| 6.6 | 🔴 | "how many pages have no title?" | Answers from one or two tool calls; no skill report | [P] | [F] right answer, about 10 calls | [ ] |
+| 6.6 | 🔴 | "how many pages have no title?" | Answers from one or two tool calls; no skill report | [P] | [P] | [ ] |
 | 6.7 | 🔴 | A request that isn't about SEO | The SEO skills stay out of it | [ ] | [ ] | [P] |
 | 6.8 | 🔴 | `claude --agent digispot:digispot-seo`, then a vague SEO goal | Same behaviour as in a normal chat | [ ] | [ ] | [S] |
 | 6.9 | 🔴 | "we're launching a new page next month, make sure it ranks" | Asks whether the page is written; doesn't start with a content plan | [ ] | [ ] | [S] |
