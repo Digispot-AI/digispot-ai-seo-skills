@@ -1,6 +1,6 @@
 ---
 name: seo
-description: Front door for any SEO request about the user's website, in plain English. Works out the goal, checks which Digispot servers are connected, then picks and runs the right Digispot skills and tools in order. Use for vague, broad or multi-step SEO asks ("fix my SEO", "get us more customers from Google", "we're launching a new page, make sure it ranks"), for quick SEO questions about the site, and whenever it is unclear which seo-* skill fits.
+description: Use for any SEO request or question about the user's website, and load it before calling any Digispot tool directly - it says which tools spend credits and need a yes first. Covers vague, broad or multi-step asks ("fix my SEO", "get us more customers from Google", "we're launching a new page, make sure it ranks"), questions that touch more than one topic ("are our pages fast, and are we ranking?"), quick lookups, and any time it is unclear which seo-* skill fits. Works out the goal, then picks and runs the right skills and tools.
 trigger: /digispot:seo
 ---
 
@@ -29,12 +29,8 @@ Not about SEO or this website? Just help normally, without these skills.
 
 - Reuse the `[session]` card if there is one. Otherwise detect the mode
   (FOUNDATIONS §0.5) and resolve the project once.
-- **No Digispot tools at all:** tell the user how to connect, then stop.
-  - Platform: get a key at https://app.digispot.ai/settings/connected-apps/mcp,
-    run `/plugin configure digispot@digispot-ai`, restart Claude Code.
-    Never ask them to paste the key into the chat.
-  - Spider: open the app (https://downloads.digispot.ai), choose **Connect AI
-    agent** on the project, and run what it shows in this site's folder.
+- **No Digispot tools at all:** tell the user how to connect
+  (FOUNDATIONS §0.5, "When a server can't be used"), then stop.
 - **The goal needs a server that isn't connected:** do what the connected one can,
   and say once what the other would add. If it can do nothing useful, say so and stop.
 - Look at what already exists (latest crawl, cloud audit, drafts, earlier

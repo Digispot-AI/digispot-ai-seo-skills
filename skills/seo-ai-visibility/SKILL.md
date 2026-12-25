@@ -9,6 +9,8 @@ trigger: /digispot:seo-ai-visibility
 Answer three questions in order: **are we in the answers, who is instead, and what
 do we change on which page.** The free stored data usually answers all three in about
 10 calls: work on the top three questions and at most five pages, then answer.
+Steps 1 to 4 are free reads. Do them all before you answer; an answer that offers to run
+them isn't finished.
 
 **First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope.
 

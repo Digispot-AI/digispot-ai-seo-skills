@@ -75,9 +75,15 @@ its output.
 **When a server can't be used:**
 
 - **No Digispot tools offered at all** — a server that is configured but down
-  offers no tools, so you can't tell "not added" from "not reachable". Say both
-  possibilities: Spider → is the app open? Platform → run `/mcp` and check the
-  `digispot-seo` server's status. Then stop.
+  offers no tools, so you can't tell "not added" from "not reachable". Give both
+  answers, setting up first, then stop:
+  - **First time?** Platform: create a key at
+    https://app.digispot.ai/settings/connected-apps/mcp, run
+    `/plugin configure digispot@digispot-ai`, restart Claude Code. Never ask for the
+    key in the chat. Or the Spider: open the app (https://downloads.digispot.ai),
+    choose **Connect AI agent** on the project, and run what it shows in the site's
+    folder.
+  - **Worked before?** Spider: is the app open? Platform: check the server in `/mcp`.
 - **A Platform call returns 401 / "Invalid … credentials"** — the `mcp_` key is
   wrong or revoked. Say so and link a new key:
   https://app.digispot.ai/settings/connected-apps/mcp. Retry at most once.

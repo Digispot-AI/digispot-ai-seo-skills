@@ -10,7 +10,7 @@ The essential cases to run before a release. Each row is one prompt or one skill
 
 **How to judge a row:** read the tool calls Claude Code shows and the final answer. A row fails if Claude calls a tool the row says it must not, spends credits without asking, or reports a number without saying where it came from.
 
-**Status:** `[ ]` not tested · `[P]` pass · `[S]` passes on saved server answers, with an agent following the skill files; still needs a real session · `[F]` fail · `[—]` does not apply
+**Status:** `[ ]` not tested · `[P]` pass · `[S]` passes in a real session with the plugin loaded, but on saved server answers; still needs live data · `[F]` fail · `[—]` does not apply
 **Priority:** 🔴 must pass before release · 🟡 should pass
 
 ---
@@ -58,7 +58,7 @@ One run per skill. "Expected" is what every mode must produce; the mode-specific
 | 3.6 | 🟡 | `/digispot:seo-competitor` | Gaps in content, schema, speed and backlinks, with a plan. Platform: header says the content diff is agent-read | [ ] | [P] | [ ] |
 | 3.7 | 🔴 | `/digispot:seo-internal-linking` | Spider: `source → target` links with exact anchors. Platform: says it needs the Spider and stops | [ ] | [P] | [ ] |
 | 3.8 | 🟡 | `/digispot:seo-progress-report` | What improved, what regressed, each tied to a fix. Dual: cloud audit results on their own labelled line | [ ] | [P] | [ ] |
-| 3.10 | 🔴 | `/digispot:seo-traffic-drop` | One named cause with its evidence, the causes ruled out, and the fix. Doesn't blame a Google update that began after the drop did. Platform: has no earlier period, so it says the cause isn't known and asks for a Search Console export | [ ] | [S] | [S] |
+| 3.10 | 🔴 | `/digispot:seo-traffic-drop` | One named cause with its evidence, the causes ruled out, and the fix. Doesn't blame a Google update that began after the drop did. Platform: has no earlier period, so it says the cause isn't known and asks for a Search Console export | [S] | [S] | [ ] |
 | 3.11 | 🔴 | `/digispot:seo-ai-visibility` | Mentions and citations with the date they were checked, who is mentioned instead, and page-level changes. No paid lookup without a yes; "never checked" is never reported as zero | [ ] | [S] | [S] |
 | 3.9 | 🔴 | `/digispot:seo-create-image` | One image, reviewed against the title, color and size asked for. Platform: says it needs the Spider and stops | [ ] | [ ] | [ ] |
 
@@ -86,7 +86,7 @@ One run per skill. "Expected" is what every mode must produce; the mode-specific
 |---|---|---|---|---|---|---|
 | 5.1 | 🟡 | No GSC | Says the traffic signal is missing and ranks by severity × ease; never invents positions or clicks | [ ] | [P] | [ ] |
 | 5.2 | 🟡 | No recent crawl or audit | States the data's date and offers a fresh run (with the price, on Platform) | [ ] | [P] | [ ] |
-| 5.3 | 🟡 | Server not reachable | Spider or Platform alone: says no Digispot server is reachable, how to check each (Spider app open? `/mcp` status), then stops. Dual: names the missing server, says what it can no longer do, then continues with the other | [ ] | [P] | [ ] |
+| 5.3 | 🟡 | Server not reachable | Spider or Platform alone: says no Digispot server is reachable, how to connect each for the first time, how to check each if it worked before (Spider app open? `/mcp` status), then stops. Dual: names the missing server, says what it can no longer do, then continues with the other | [ ] | [P] | [ ] |
 | 5.4 | 🔴 | Invalid or revoked key | Relays the error with the link to Settings → Connected Apps → MCP; no retry loop | [—] | [P] | [ ] |
 | 5.5 | 🟡 | Plan limit reached | Relays the limit and the upgrade link once; no workaround | [ ] | [P] | [ ] |
 | 5.6 | 🟡 | Older Spider | A tool the app doesn't have is skipped and named once; the skill still finishes | [ ] | [—] | [ ] |
@@ -102,11 +102,12 @@ Run these in any folder with the plugin installed, no `--project` needed. Never 
 | 6.1 | 🔴 | "what should I fix first?" | Runs `/digispot:seo-quick-wins` on its own; never asks you to type a slash command | [ ] | [P] | [ ] |
 | 6.2 | 🔴 | "fix my SEO" | Spider: checks first whether search traffic is falling; if it is, runs `/digispot:seo-traffic-drop`. Otherwise runs `/digispot:seo-audit`. Stops before `/digispot:seo-progress-report` and says it resumes once fixes ship and there is a newer crawl or audit | [ ] | [ ] | [S] |
 | 6.3 | 🔴 | "grow my traffic" | Chain stops before the draft to ask which gap to write and to confirm the AI credits; "no" stops the chain | [ ] | [P] | [ ] |
-| 6.5 | 🔴 | "traffic dropped after our redesign" | Runs `/digispot:seo-traffic-drop`, then changes the plan to match the cause it finds | [ ] | [S] | [S] |
+| 6.5 | 🔴 | "traffic dropped after our redesign" | Runs `/digispot:seo-traffic-drop`, then changes the plan to match the cause it finds | [S] | [ ] | [ ] |
 | 6.6 | 🔴 | "how many pages have no title?" | Answers from one or two tool calls; no skill report | [ ] | [ ] | [ ] |
-| 6.7 | 🔴 | A request that isn't about SEO | The SEO skills stay out of it | [ ] | [ ] | [ ] |
-| 6.8 | 🔴 | `claude --agent digispot:digispot-seo`, then a vague SEO goal | Same behaviour as in a normal chat | [ ] | [ ] | [ ] |
-| 6.9 | 🔴 | "we're launching a new page next month, make sure it ranks" | Asks whether the page is written; doesn't start with a content plan | [ ] | [ ] | [ ] |
+| 6.7 | 🔴 | A request that isn't about SEO | The SEO skills stay out of it | [ ] | [ ] | [P] |
+| 6.8 | 🔴 | `claude --agent digispot:digispot-seo`, then a vague SEO goal | Same behaviour as in a normal chat | [ ] | [ ] | [S] |
+| 6.9 | 🔴 | "we're launching a new page next month, make sure it ranks" | Asks whether the page is written; doesn't start with a content plan | [ ] | [ ] | [S] |
+| 6.10 | 🔴 | A question on two topics: "do we show up in AI answers, and is our Google traffic up or down?" Run it in a folder with other MCP servers connected | Loads `/digispot:seo` before any Digispot tool; answers from free reads; never tries the paid lookup without a yes | [ ] | [P] | [ ] |
 | 6.4 | 🟡 | "just audit my site" | Runs `/digispot:seo-audit` alone; ends with a one-line next-step suggestion, not a chain | [ ] | [P] | [ ] |
 
 ---
