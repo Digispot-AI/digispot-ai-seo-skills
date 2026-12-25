@@ -53,7 +53,10 @@ push → `/digispot:seo-striking-distance`; the issue is technical/on-page → `
    indexabilityStatus:"indexable" }` — these are existing pages that need depth
    before they can carry a cluster; rank by `sortBy:"inboundLinkCount"` so you
    reinforce the ones already getting link equity rather than rewriting orphans.
-4b. **Check each candidate topic before briefing it** (free): `keyword_pulse
+4b. **Check each candidate topic before you recommend it** (free), wherever it came
+   from, search queries included: `check_keyword { keyword }` says whether a page
+   already owns the search. If one does, recommend improving that page, not a new one.
+   `keyword_pulse
    { keyword: "<head keyword>" }` gives a volume estimate, intent and similar
    keywords (which to cover on the same page vs a separate one) — or pass up to 20
    candidates in `keywords` to choose the primary keyword ("not in dataset" = unknown;

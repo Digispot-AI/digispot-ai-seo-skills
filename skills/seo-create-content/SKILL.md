@@ -1,6 +1,6 @@
 ---
 name: seo-create-content
-description: Turn a content gap or target keyword into a publish-ready page draft with an on-brand cover image — runs the Spider's page-writer and Image Studio workflows, grounded in the owner's Knowledge base. Use when the plan exists and it's time to CREATE. For deciding what to write use seo-content-strategy; for fixing existing pages use seo-audit.
+description: Use when the user asks for a page, blog post, article, landing page or draft to be written for their website ("write a blog post targeting X", "draft the page for X"), with or without a cover image. Load it before writing any copy - it checks whether an existing page already ranks for the topic and grounds the draft in the owner's facts. For deciding what to write use seo-content-strategy; for fixing existing pages use seo-audit.
 trigger: /digispot:seo-create-content
 ---
 

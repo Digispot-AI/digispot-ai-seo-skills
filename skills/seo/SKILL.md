@@ -77,6 +77,8 @@ start. Common plans, to adapt rather than follow blindly:
 
 ## 4. Run it
 
+- Do each step by invoking its skill with the Skill tool, also when you already hold
+  some of the data. Pulling the same tools yourself skips the skill's checks.
 - After each step give one or two lines: what it found and what comes next. Then
   start the next step without being asked. Put the plan's name in `chain:` on the
   `[handoff]` line, and start each step from the last one's pages and queries.

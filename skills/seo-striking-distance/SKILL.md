@@ -51,12 +51,14 @@ and suggest connecting GSC, then offer `/digispot:seo-audit` as the non-GSC fall
      have on-page issues" (the second half of this skill's purpose); cross it
      with the opportunity list so a near-page-1 page with a fixable issue rises
      to the top.
-4. **Diagnose each target page in parallel.** For the top ~15 opportunity pages,
-   **dispatch parallel subagents** running `get_page_issues { crawlId, pageId }`
-   (+ `get_page_report` for content depth) to find *why* it's stuck at 4–20:
+4. **Read each target page before you write the plan.** For the top 5, call
+   `get_page_report` and `get_page_issues { crawlId, pageId }` yourself, in parallel
+   (page IDs: `list_pages`). Asked for more pages, send the rest to parallel subagents.
+   Find *why* each is stuck at 4–20:
    thin content vs the query, missing intent coverage, weak title match, missing
    schema, slow LCP, few internal links.
-5. **For each page, prescribe the rank-gain move(s):**
+5. **For each page, prescribe the rank-gain move(s)** in the template's block, with the
+   current text next to the replacement:
    - **Title/meta** rewritten to match the striking-distance query intent. To
      *generate* it rather than hand-write, offer the **`Title & Meta Refresh`**
      workflow (`input: { url }`, FOUNDATIONS §4) — it returns an AI, keyword-informed
@@ -110,7 +112,8 @@ GSC window: <dates> · queries pos 4-20: <n> · opportunity pages: <n>
 **Target queries (pos 4-20):** "<q1>" (pos <x>, <imp>), "<q2>" …
 **Why it's stuck:** <diagnosis from page issues>
 **Moves:**
-- Title → "<exact new title>" (<chars>)
+- Title now: "<current>" → new: "<exact new title>" (<chars>)
+- Meta now: "<current>" → new: "<exact new meta>" (<chars>)
 - Content → add H2s: <list>; cover entities: <list>
 - Links → from <url> anchor "<text>"; from <url> anchor "<text>"
 - Schema → <JSON-LD block>

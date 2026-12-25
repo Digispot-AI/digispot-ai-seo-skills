@@ -25,9 +25,10 @@ Reach for a sibling instead when: the user wants the *complete* picture →
 1. **Scope + crawl** (FOUNDATIONS §1–2).
 2. **Pull the win lists:**
    - `get_quick_wins { crawlId, limit: 20 }` — Digispot's own ROI ranking. Core.
-   - GSC connected → also `get_issues_with_traffic { crawlId }` and
-     `get_high_traffic_at_risk { minClicks: 10 }` (project-scoped: reads the latest completed crawl) to weight by real
-     traffic.
+   - Always also `get_issues_with_traffic { crawlId }` and
+     `get_high_traffic_at_risk { minClicks: 10 }` (project-scoped: reads the latest
+     completed crawl) to weight by real traffic. Clicks in the answer mean Google is
+     connected. Say it isn't only when one of these tools says so.
 3. **Filter for ease.** Keep only fixes that are genuinely cheap: title/meta
    edits, a canonical tag, one redirect, an alt text, a missing H1, an internal
    link. Drop anything needing new content or template/re-architecture work
@@ -37,8 +38,13 @@ Reach for a sibling instead when: the user wants the *complete* picture →
    `{ h1Status:"missing" }` — each returns the exact paste-target pages, and
    `sortBy:"inboundLinkCount"` floats the highest-value ones first.
 4. **Rank** the survivors by `priority_score` (FOUNDATIONS §5).
-5. **Write the exact fix** for each (FOUNDATIONS §6). Quick wins are only quick
-   if the user can paste them — no "consider revising".
+5. **Read the pages behind the top 5, then write each fix.** `get_quick_wins` gives
+   issue names and page counts only. Before you write the report, for each of the five:
+   - `get_issue_pages { crawlId, issueKey }` → the URLs and page IDs (issue keys:
+     `list_issues { crawlId }`).
+   - `get_page_report { crawlId, pageId }` → the current title, meta and H1. For an
+     issue on many pages, read the three with the most clicks.
+   - Fill all three lines of the template: Page, Now, Replace with.
 6. **Optional — GENERATE the fix, don't just recommend it** (FOUNDATIONS §4
    Workflows). For the top title/meta or heading wins, offer to produce the exact
    new copy with AI instead of hand-writing it:
@@ -76,8 +82,11 @@ workflows are Spider-side; hand-write the fixes instead.
 # SEO Quick Wins — <project> — crawl <date>
 Ranked by ROI · all shippable this week · GSC signal: <on/off>
 
-1. <issue> · <sev> · ~<clicks>/mo · ease HIGH — <url>
-   Fix: <exact title/meta/canonical/redirect/anchor — paste-ready>
+1. <issue> · <sev> · ~<clicks>/mo · ease HIGH
+   Page: <url>
+   Now: <the current text or tag, copied from get_page_report, or "none">
+   Replace with: <the exact title/meta/H1/canonical/redirect/anchor to paste>
+   (many pages: repeat Page / Now / Replace with for the top three, then list the rest)
 2. …
 
 ## Est. total traffic at stake: ~<clicks>/mo across <n> fixes
@@ -98,6 +107,6 @@ Ranked by ROI · all shippable this week · GSC signal: <on/off>
    drop 5 that need new sections.
 4. Rank: FAQ meta first (600 clicks, trivial), then the duplicate title on the
    contact page, etc.
-5. Output #1:
-   `Fix: <meta name="description" content="Answers to common questions about our
+5. Output #1, with `Page: /faq` and `Now: none`:
+   `Replace with: <meta name="description" content="Answers to common questions about our
    services, pricing, booking and what to expect — straight from our team."> (142 chars)`

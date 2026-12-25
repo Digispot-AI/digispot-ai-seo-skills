@@ -101,8 +101,10 @@ content → `/digispot:seo-content-strategy`; verifying past fixes → `/digispo
      offer it, run on go-ahead.
 6. **Rank + group** every finding by `priority_score` (FOUNDATIONS §5) into
    **Ship now / Plan / Backlog**.
-7. **Write paste-ready fixes** (FOUNDATIONS §6) for at least every "Ship now"
-   item — exact title/meta strings, canonical tags, redirect maps, JSON-LD.
+7. **Read the pages behind every "Ship now" item, then write its fix.** Before the
+   report: `get_issue_pages { crawlId, issueKey }` for the URLs and page IDs, then
+   `get_page_report { crawlId, pageId }` for the current text (an issue on many pages:
+   the three with the most clicks). Fill Page, Now and Replace with — exact title/meta strings, canonical tags, redirect maps, JSON-LD.
 
 ## Platform modes (FOUNDATIONS §0.5–§0.6)
 
@@ -132,9 +134,10 @@ content → `/digispot:seo-content-strategy`; verifying past fixes → `/digispo
    `digispot_issue_definition { issueKey }` gives the official impact and fix for
    an issue; `digispot_issue_definitions { category }` lists what is checked in an
    area, so "no issues found" is never confused with "not checked".
-   Rank by severity × ease; add traffic weight only if cached GSC data exists
-   (`digispot_projects` shows whether GSC is connected; read it with
-   `digispot_gsc_analytics`, labeled "as of last sync").
+   Rank by severity × ease. If `digispot_projects` shows `gscConnected: true`,
+   also call `digispot_gsc_analytics` (free): report the search trend, labeled "as
+   of last sync", and move up fixes on pages its top queries clearly belong to. Its
+   rows are per query, not per page, so never state clicks for a page.
 3. Per-page drilldown: `digispot_audit_pages` gives the worst-scoring pages to
    target first. For each, `digispot_audit_issues { projectId, pageUrl }` lists
    everything wrong; `digispot_page_report { projectId, reportType, pageUrl }`
@@ -161,7 +164,11 @@ content → `/digispot:seo-content-strategy`; verifying past fixes → `/digispo
 …
 
 ## Ship now (this week)
-<finding blocks per FOUNDATIONS §6>
+<per item, FOUNDATIONS §6 block:>
+### <issue> · <sev> · ~<clicks>/mo · ease <h/m/l>
+Page: <url>
+Now: <the current text or tag, or "none">
+Replace with: <the exact text, tag or redirect to paste>
 
 ## Plan (this sprint)
 …

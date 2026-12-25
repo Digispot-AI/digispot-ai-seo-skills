@@ -48,7 +48,10 @@ early read. The full report below is for everything else.
    for the current **letter grade + direction** — this populates the
    `Grade <x>→<y>` headline (compare_audits/trends give the numeric score; the
    grade comes from here).
-5. **Overlay real traffic (if GSC/GA4 connected):**
+5. **Overlay real traffic.** Always call `get_google_report { service: "gsc",
+   period: "last_28_days" }`. Its answer is how you know whether Google is connected:
+   the Pulse and crawl tools don't show it. Only when it says not connected, report
+   without traffic. Then:
    - **Reporting a named period** (a month, a quarter, "last month", given dates):
      call `get_google_report` for `gsc` and for `ga4` with that `period` or
      `startDate`/`endDate`. It queries Google for exactly those dates and returns
