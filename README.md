@@ -20,7 +20,7 @@ It works with **two** Digispot servers and adapts to whichever you have: the
 the **Platform** cloud (audit history, live keyword volumes, backlinks, AI drafts).
 Either alone works; together is best.
 
-> **Get the app → [downloads.digispot.ai](https://downloads.digispot.ai/)** ·
+> **Get the app → [digispot.ai/products/digispot-ai-seo-spider](https://digispot.ai/products/digispot-ai-seo-spider)** ·
 > **or a Platform token →** app.digispot.ai/settings/connected-apps/mcp
 
 ## How it works
@@ -94,7 +94,7 @@ unused credits. Full rules: [`_shared/seo-mcp-foundations.md`](_shared/seo-mcp-f
 
 - **At least one of:**
   - The **Digispot AI Spider** desktop app
-    ([downloads.digispot.ai](https://downloads.digispot.ai/)) — the
+    ([download](https://digispot.ai/products/digispot-ai-seo-spider)) — the
     `digispot-spider` MCP server, bound to one project per repo in `.mcp.json`.
   - The **Digispot Platform** MCP — an `mcp_` token from
     app.digispot.ai/settings/connected-apps/mcp. The installer asks for it.

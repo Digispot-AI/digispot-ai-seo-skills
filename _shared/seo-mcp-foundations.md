@@ -80,9 +80,9 @@ its output.
   - **First time?** Platform: create a key at
     https://app.digispot.ai/settings/connected-apps/mcp, run
     `/plugin configure digispot@digispot-ai`, restart Claude Code. Never ask for the
-    key in the chat. Or the Spider: open the app (https://downloads.digispot.ai),
-    choose **Connect AI agent** on the project, and run what it shows in the site's
-    folder.
+    key in the chat. Or the Spider: get the app
+    (https://digispot.ai/products/digispot-ai-seo-spider), open it, choose
+    **Connect AI agent** on the project, and run what it shows in the site's folder.
   - **Worked before?** Spider: is the app open? Platform: check the server in `/mcp`.
 - **A Platform call returns 401 / "Invalid … credentials"** — the `mcp_` key is
   wrong or revoked. Say so and link a new key:
@@ -97,6 +97,7 @@ its output.
 | Which projects have Search Console / Analytics connected | Platform | `digispot_projects` (free) — check it before promising traffic-weighted ranking |
 | Which issues can be detected, what one means and how to fix it | Spider's `list_issue_definitions` / `get_issue_definition` first; Platform-only → `digispot_issue_definitions { category?, severity?, detail?: true }`, `digispot_issue_definition { issueKey }` (free). `issueKey` is the `key` field of an issue row | |
 | Everything wrong on one cloud-audited page | Platform | `digispot_audit_issues { projectId, pageUrl }`; one area only → `digispot_page_report { projectId, reportType, pageUrl }` (`reportType` is required — it is the `reportTypeKey` that `digispot_issue_definition` returns) |
+| How many pages have one known problem ("how many have no title?") | Platform | One call: `digispot_audit_issues { projectId, runId, issueKey }`. Titles: `CONTENT_MISSING_TITLE`; meta descriptions: `CONTENT_MISSING_META_DESCRIPTION`. The answer is the row's `pageCount`, not `totalElements`; no row = none of the audited pages. Those two keys are right as written. For any other problem get the key from `digispot_issue_definitions` first, because a misspelt key also returns no row |
 | Ready-made overview of one cloud audit | Platform | `digispot_executive_summary { projectId }` (free, stored data) |
 | Any cloud audit read (overview, issues, pages, summary) | Platform | **Call `digispot_audit_runs` first and pass the `runId` of the newest `SUCCESS` run.** Without a `runId` these tools read the newest run even if it was cancelled or failed, and answer "No audit runs found" or an empty list while good audits exist. Say there is no audit only when that list has no `SUCCESS` run |
 | Cloud audit history & diffs | Platform | `digispot_audit_runs`, `digispot_audit_overview`, `digispot_compare_audits`, `digispot_audit_deltas` |
@@ -120,9 +121,18 @@ its output.
 | How do I do X in the Spider / plan / privacy questions | Spider | `search_spider_help { query }` (free) — answer from it and pass on its docs link |
 | Cloud audit provisioning | Platform | `digispot_list_audit_configs`, `digispot_get_audit_config`, `digispot_create_audit_config`, `digispot_update_audit_config`, `digispot_run_audit`, `digispot_cancel_audit` |
 
-`digispot_gsc_analytics` returns QUERY-dimension rows only. There is no
-page-dimension option — the Platform never stores those rows for GSC, so don't
-go looking for one.
+`digispot_gsc_analytics` returns the last 30 days (`currentData`) and the 30 days
+before (`previousData`). What else it can do depends on the server's version, so
+read the tool's inputs:
+
+- **It lists `dimension`:** ask for queries or pages, and use `limit` (up to 200),
+  `sortBy` and `minPosition` / `maxPosition`. Example: keywords close to page 1 →
+  `{ projectId, minPosition: 4, maxPosition: 20, sortBy: "impressions", limit: 50 }`.
+  `totalRows` says how many matched. Without a position filter each period is its own
+  top list, so a row missing from one of them may only be below the limit: never read
+  it as zero.
+- **It doesn't:** it returns each period's top 10 queries by clicks, and no pages. Say
+  so whenever you answer from it.
 
 **Grades are not comparable across the two servers.** `digispot_project_health`
 uses the Spider's exact formula and bands, but a cloud audit only crawls

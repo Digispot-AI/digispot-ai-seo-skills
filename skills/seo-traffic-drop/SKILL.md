@@ -62,17 +62,22 @@ non-brand and by intent, the year-ago comparison from step 1, and `get_rank_trac
 
 ## Platform modes (FOUNDATIONS §0.5–§0.6)
 
-**Platform-only:** the cloud holds the last 30 days of Google data and no earlier
-period, so it can't show when or where traffic fell, and it has no list of Google
-updates. Three reads are enough:
+**Platform-only:** the cloud holds the last 30 days of Google data and the 30 days
+before. It can show a fall between those two, but not the day it began or an older
+one, and it has no list of Google updates. These reads are enough:
 
+- `digispot_gsc_analytics`, `currentData` against `previousData`: which queries lost
+  clicks, positions or impressions. If the tool lists `dimension`, also read
+  `{ dimension: "page", limit: 100 }` for the pages that lost. If it doesn't, you see ten
+  queries per period: a hint, not proof (FOUNDATIONS §0.5).
 - `digispot_gsc_analytics` against `digispot_ga_analytics`: Google clicks and organic
   sessions close to each other → tracking is fine today.
 - `digispot_audit_deltas`: what changed on the site. It covers a sample of pages, so a
   clean result doesn't clear the whole site. Check the run dates sit either side of
   the drop.
 
-Then ask for the Search Console export: Performance → Compare → Custom → Export. Give
+If the fall is older than that or these don't settle the cause, ask for the Search
+Console export: Performance → Compare → Custom → Export. Give
 them the exact dates: two periods of whole weeks, starting on the same weekday, ending
 at least three days ago, with no big holiday in only one of them. Add a short table of
 what each result would mean, and mention once that the Spider reads any past period
