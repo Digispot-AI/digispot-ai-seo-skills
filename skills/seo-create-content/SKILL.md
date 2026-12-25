@@ -10,7 +10,9 @@ Create, don't just diagnose: draft a new page (MDX) for a chosen content gap or
 keyword and generate its on-brand cover image, using the project's own workflow
 engine so results land inside Spider for review.
 
-**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope + crawl.
+**First, read the whole file, without a `limit`: `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope + crawl.
+**Then read the whole of `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-details.md`**: it holds the
+Page Writer rules and the run order, and you need both before you choose a mode or quote a run.
 
 ## When to use
 

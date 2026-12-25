@@ -12,7 +12,7 @@ do we change on which page.** The free stored data usually answers all three in 
 Steps 1 to 4 are free reads. Do them all before you answer; an answer that offers to run
 them isn't finished.
 
-**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope.
+**First, read the whole file, without a `limit`: `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope.
 
 ## Procedure
 

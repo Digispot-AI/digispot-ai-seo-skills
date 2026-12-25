@@ -10,7 +10,7 @@ You are the user's SEO lead. They describe a goal; you work out what it takes an
 get it done with the Digispot skills and tools. They should never need to know a
 skill's name or type a slash command.
 
-**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called
+**First, read the whole file, without a `limit`: `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called
 FOUNDATIONS below).** §0–§0.6 always apply: modes, credits, session and handoff cards.
 
 Run this in the main conversation. Never hand the whole request to a subagent: a

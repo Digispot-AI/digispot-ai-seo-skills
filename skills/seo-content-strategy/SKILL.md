@@ -10,7 +10,7 @@ Plan the content that builds topical authority: which pages to write, how they
 cluster into authoritative topics, and where existing pages cannibalize each
 other. Output is a prioritized content roadmap with briefs.
 
-**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope + crawl.
+**First, read the whole file, without a `limit`: `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope + crawl.
 
 ## When to use
 
@@ -34,8 +34,8 @@ push → `/digispot:seo-striking-distance`; the issue is technical/on-page → `
    counterpart for. Where standing was bought, `section: "keywords"` adds the
    queries they rank for and you don't, already mapped onto your own clusters.
    These gaps carry *evidence a competitor invested in the topic*, so rank them
-   above equally-sized gaps that have none. Honesty rules (FOUNDATIONS §4
-   Competitors) apply verbatim: an unverifiable rival or an unmeasurable section
+   above equally-sized gaps that have none. Honesty rules ("Competitors" in
+   `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-details.md`) apply verbatim: an unverifiable rival or an unmeasurable section
    is unknown, never zero, and a shallow crawl of your own site inflates the
    missing list — the drill-down reports its coverage so you can weigh that.
 3. **Topic clusters — the authority map:**
@@ -100,7 +100,7 @@ push → `/digispot:seo-striking-distance`; the issue is technical/on-page → `
 7. **Rank** the roadmap by `impact × intent-value × ease-to-produce` and group
    **Write now / Next / Later**. For "Write now" items, produce a full brief.
 8. **Optional — DRAFT a "Write now" page, don't just brief it** (workflow —
-   FOUNDATIONS §4, "Page Writer rules": run `check_keyword` first — `new` only for
+   read "Page Writer rules" in `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-details.md`: run `check_keyword` first — `new` only for
    `no_page`, else `improve` + prefill `targetUrl`, `unknown` → no draft; never
    retarget a page off its winning search; a duplicate stop means switch to improve). Offer to turn the top brief into an actual draft with the
    **`AI - Page Writer (MDX)`** recipe (renamed in Spider 1.0.4; older installs may

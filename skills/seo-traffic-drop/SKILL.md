@@ -10,7 +10,7 @@ Name the cause, show the evidence, give the fix. Work down the checks in order a
 **stop as soon as one cause explains the drop's date, size and pages**, then check the
 user's own theory if you haven't yet. Everything here is a free read.
 
-**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope.
+**First, read the whole file, without a `limit`: `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope.
 
 ## Procedure
 

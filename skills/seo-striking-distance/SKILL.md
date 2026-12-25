@@ -10,7 +10,7 @@ The biggest growth lever on an established site: pages already ranking 4–20
 need a nudge, not a rewrite. This skill marries GSC rank data with on-page
 audit problems and outputs the specific moves to push them onto page 1.
 
-**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below).** This skill **requires
+**First, read the whole file, without a `limit`: `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below).** This skill **requires
 GSC connected** — if `list_gsc_imports` / the GSC tools return no data, say so
 and suggest connecting GSC, then offer `/digispot:seo-audit` as the non-GSC fallback.
 
@@ -40,7 +40,7 @@ and suggest connecting GSC, then offer `/digispot:seo-audit` as the non-GSC fall
      like "50K+" are banded floors — never sum them. Skip gracefully if the
      tool reports no keywords or a plan gate.
    Before any Page Writer rewrite of a striking-distance page: `check_keyword`
-   first and read its ranking guard (FOUNDATIONS §4 "Page Writer rules") — improve
+   first and read its ranking guard ("Page Writer rules" in `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-details.md`) — improve
    mode only, never retarget the page off the search it already wins; confirm
    credits with the user.
 3. **Correlate rank × on-page problem:**
@@ -51,18 +51,19 @@ and suggest connecting GSC, then offer `/digispot:seo-audit` as the non-GSC fall
      have on-page issues" (the second half of this skill's purpose); cross it
      with the opportunity list so a near-page-1 page with a fixable issue rises
      to the top.
-4. **Read each target page before you write the plan.** For the top 5, call
-   `get_page_report` and `get_page_issues { crawlId, pageId }` yourself, in parallel
-   (page IDs: `list_pages`). Asked for more pages, send the rest to parallel subagents.
-   Find *why* each is stuck at 4–20:
+4. **Read the top 5 target pages before you write the plan.** For each, in parallel:
+   - `list_pages` → its page ID.
+   - `get_page_report { crawlId, pageId }` → its current title, meta description, H1
+     and headings. You need these for step 5.
+   - `get_page_issues { crawlId, pageId }` → what is wrong with it.
+   Asked for more pages, send the rest to parallel subagents. Find *why* each is stuck at 4–20:
    thin content vs the query, missing intent coverage, weak title match, missing
    schema, slow LCP, few internal links.
 5. **For each page, prescribe the rank-gain move(s)** in the template's block, with the
    current text next to the replacement:
-   - **Title/meta** rewritten to match the striking-distance query intent. To
-     *generate* it rather than hand-write, offer the **`Title & Meta Refresh`**
-     workflow (`input: { url }`, FOUNDATIONS §4) — it returns an AI, keyword-informed
-     title + meta. Action (AI credits): run on the user's go-ahead.
+   - **Title/meta** — write the new title and meta yourself, for all five pages, to
+     match the striking-distance query. This is free and is the main thing the user
+     came for.
    - **Content** — the H2s / entities to add to fully answer the query (pull the
      query from step 2; outline what's missing).
    - **Internal links** — anchor-rich links *to* this page (cross-check with
@@ -75,7 +76,9 @@ and suggest connecting GSC, then offer `/digispot:seo-audit` as the non-GSC fall
      outranks them for the target query, hand off to **`/digispot:seo-competitor`** (it runs
      the `Competitor Page Comparison` workflow: your URL vs theirs → a point-by-point
      gap + plan).
-6. **Rank** by combined opportunity score; group **Ship now / Plan**.
+6. **Rank** by combined opportunity score; group **Ship now / Plan**. The report has one
+   `## Page:` block from the template for each of the five pages, each with its current
+   and new title and meta.
 7. **Set up the measurement** (Spider 1.0.10+): offer to track the target queries with
    `add_tracked_keywords { keywords }` (free; confirm the list — it counts against the
    tier limit). `get_rank_tracking { filter: "striking-distance" }` then shows where they

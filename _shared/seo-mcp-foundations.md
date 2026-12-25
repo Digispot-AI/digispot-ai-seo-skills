@@ -273,10 +273,15 @@ get_project              → that project's site URL
 ```
 
 **Go by the site URL, never the name.** Names are free text: a project called
-"localhost" or "Client 3" can hold the right site. Tell the user in one line: name
-and domain. Only when the URL's domain differs from the site they asked about, stop
+"localhost" or "Client 3" can hold the right site. Only when the URL's domain differs from the site they asked about, stop
 and tell them to open the correct repo (each repo's `.mcp.json` binds one project). On an opt-in multi-project connection,
 `list_projects` then `select_project { projectId }` after the user confirms.
+
+**Start your final answer with this line**, so the user knows what it is based on:
+
+```
+Site: <domain> · Data: Spider only | Platform only | Spider + Platform · <crawl or cloud audit> <date>
+```
 
 ---
 
@@ -656,7 +661,10 @@ Paste-ready fix formats:
 - **Title tag** — give the exact replacement string, ≤60 chars, note char count.
 - **Meta description** — exact string, ≤155 chars, note char count.
 - **Canonical** — the exact `<link rel="canonical" href="…">` and which URL wins.
-- **Redirect** — a `from → to (301)` map, ready for the host's redirect config.
+- **Redirect** — a `from → to (301)` map, ready for the host's redirect config. Copy
+  `to` from a page the crawl or audit returned in this session (`list_pages` shows
+  them); a URL you worked out from a pattern may not exist. Two pages could fit: give
+  both and ask which one replaced it. None fits: say so and suggest restoring the page.
 - **Schema/AEO** — a complete, valid JSON-LD `<script type="application/ld+json">`
   block, filled with the page's real data (not placeholders). **Promise a Google
   *rich result* only for types Google still renders** — Product, Review/

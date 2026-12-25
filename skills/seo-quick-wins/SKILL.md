@@ -9,7 +9,7 @@ trigger: /digispot:seo-quick-wins
 A tight, ship-this-week shortlist. Maximize `traffic-at-risk × severity × ease`
 while filtering hard for **high ease** (edits done in minutes, not sprints).
 
-**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and follow its scope +
+**First, read the whole file, without a `limit`: `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and follow its scope +
 crawl-freshness protocol.
 
 ## When to use
@@ -55,8 +55,8 @@ Reach for a sibling instead when: the user wants the *complete* picture →
    These are **actions** (AI + cloud credits): name that, run only on the user's
    go-ahead, then poll `get_workflow_run` and paste the result into the fix line.
    If workflows aren't licensed / no AI model, skip this and hand-write the fix.
-   If a win turns out to need a Page Writer run, follow FOUNDATIONS §4 "Page Writer
-   rules": `check_keyword` first, improve (never retarget a winning search), confirm credits.
+   If a win turns out to need a Page Writer run, follow "Page Writer rules" in
+   `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-details.md`: `check_keyword` first, improve (never retarget a winning search), confirm credits.
 
 ## Platform modes (FOUNDATIONS §0.5–§0.6)
 

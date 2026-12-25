@@ -10,7 +10,7 @@ Internal links are the cheapest ranking lever you fully control. This skill
 reads the site graph, finds pages that are orphaned / buried / under-linked, and
 produces a precise `source → target` link plan with anchor text.
 
-**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope + crawl.
+**First, read the whole file, without a `limit`: `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope + crawl.
 
 > **Requires the Spider.** The site graph and link-insight engine are local-app
 > capabilities; the Platform has no equivalent yet. In platform-only mode

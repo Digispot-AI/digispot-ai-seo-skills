@@ -9,7 +9,7 @@ trigger: /digispot:seo-audit
 The entry-point audit. Produces a graded baseline and a fix plan ranked by
 `traffic-at-risk × severity × ease`, with paste-ready remediations.
 
-**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and follow its scope +
+**First, read the whole file, without a `limit`: `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and follow its scope +
 crawl-freshness protocol — every step below assumes it.
 
 ## When to use

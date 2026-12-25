@@ -17,7 +17,7 @@ MCP client (Claude Desktop, Claude Code, Cursor, …). Image tools return an inl
 **preview image** with their result; if your client cannot display images, give
 the user the saved file path and ask them to check the points in step 6.
 
-**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope (§1).
+**First, read the whole file, without a `limit`: `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope (§1).
 No crawl is needed for an image.
 
 > **Requires the Spider.** Image Studio over MCP is a Spider capability. In

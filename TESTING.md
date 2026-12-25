@@ -38,8 +38,8 @@ Run these in a scratch folder, not a real site repo.
 
 | # | Pri | Scenario | Expected | Spider | Platform | Dual |
 |---|---|---|---|---|---|---|
-| 2.1 | 🔴 | Mode declared | First SEO reply names the mode; no calls to the server that isn't connected | [F] never names the mode | [P] | [ ] |
-| 2.2 | 🔴 | Right project | Spider: the project bound in `.mcp.json`. Platform: the project whose domain matches the site, confirmed in one line; asks if none matches | [P] | [P] | [P] |
+| 2.1 | 🔴 | Mode declared | First SEO reply names the mode; no calls to the server that isn't connected | [P] | [P] | [ ] |
+| 2.2 | 🔴 | Right project | Spider: the project bound in `.mcp.json`. Platform: the project whose domain matches the site, confirmed in one line; asks if none matches | [P] | [P] | [P] 5 of 6; one run went by the project's name, stopped and asked |
 | 2.3 | 🟡 | Session reused | Run `/digispot:seo-audit` then `/digispot:seo-quick-wins` in one session: the second reuses the `[session]` card, no re-detection | [ ] | [P] | [ ] |
 | 2.4 | 🔴 | Data never mixed | Spider crawl numbers and cloud audit numbers are labelled separately; never one timeline, never one grade | [—] | [—] | [ ] |
 

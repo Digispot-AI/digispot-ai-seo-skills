@@ -10,7 +10,7 @@ Close the loop. After fixes ship, this skill compares crawls and trends to show
 what actually improved, what regressed, and what's still open — the report you
 hand a stakeholder.
 
-**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope.
+**First, read the whole file, without a `limit`: `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope.
 
 ## When to use
 
@@ -73,7 +73,8 @@ early read. The full report below is for everything else.
      engagement rate; report bounce only if the stakeholder asks). These are UX
      signals, **not confirmed ranking factors** — don't credit a rank move to
      them, and pair engagement with conversion rate to stay interpretable.
-   - **Judge the traffic's quality, not just its size** (see FOUNDATIONS §5.1).
+   - **Judge the traffic's quality, not just its size** (read "Reading GA4" in
+     `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-details.md`).
      Rising sessions from the wrong **geography** isn't a win — a Chennai business
      gaining US sessions has a relevance problem, not progress; report the
      *serving-area* share and whether it grew. Read the **channel trend**: rising

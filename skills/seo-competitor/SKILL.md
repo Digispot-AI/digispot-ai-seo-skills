@@ -10,8 +10,10 @@ The head-to-head. Given your page and a competitor's page (the one outranking yo
 for a query you care about), this skill runs the comparison workflow and turns the
 diff into a concrete "beat them" plan — what to add, fix, and earn.
 
-**First, read `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below).** This skill is driven by a
-**workflow** (`Competitor Page Comparison`), so follow the FOUNDATIONS §4 workflow
+**First, read the whole file, without a `limit`: `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below).** This skill is driven by a
+**workflow** (`Competitor Page Comparison`), so **also read the
+whole of `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-details.md` (called DETAILS below)
+before you call a competitor or workflow tool.** Follow its
 pattern (list → match by name → run → poll) and its **diagnose-vs-produce** consent
 rule — the comparison drives crawl + AI and (with backlinks) cloud credits.
 
@@ -35,7 +37,7 @@ check → `/digispot:seo-audit`; you need the backlink profile of *your* site al
    pages, keywords, top-10 keywords, AI mentions and referring domains, plus the
    AI questions a rival is mentioned for and you are not. Null means unmeasured,
    never zero.
-1b. **Track the rival domain when the user names one** (FOUNDATIONS §4
+1b. **Track the rival domain when the user names one** (DETAILS,
    Competitors). If the user gives a *domain* ("we lose to rival.com") rather than
    a page, confirm it and call `add_competitor { url: "rival.com" }`. It is free
    (sitemap read only — no crawl, no AI, no credits) and answers with the rival's
@@ -80,7 +82,7 @@ check → `/digispot:seo-audit`; you need the backlink profile of *your* site al
      and ask the user for the competitor URL that outranks it (the skill compares
      two specific pages — it does not discover competitors, and tracking a domain
      does not pick the page for you).
-3. **Run the comparison** (FOUNDATIONS §4 workflow pattern):
+3. **Run the comparison** (DETAILS, Workflows):
    - `list_workflows` → find **"Competitor Page Comparison"**, read its `id`.
    - `run_workflow { workflowId: <that id>, input: { urlA, urlB, fetchBacklinks: true } }`.
      `fetchBacklinks:true` adds the off-page gap (referring domains / authority) —
