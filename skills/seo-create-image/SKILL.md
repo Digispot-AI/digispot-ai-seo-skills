@@ -1,10 +1,10 @@
 ---
 name: seo-create-image
 description: Generate an on-brand image with the Spider's Image Studio — a blog cover with a readable title, a working scene with the owner's real people, or a product shot — with exact layout, colors and size, then check it before handing it over. Use when the user wants an image on its own (a cover for an existing post, a hero, a product visual). For a new page plus its cover in one go use seo-create-content.
-trigger: /seo-create-image
+trigger: /digispot:seo-create-image
 ---
 
-# /seo-create-image
+# /digispot:seo-create-image
 
 Produce one publish-ready image through the Spider's **Image Studio** (the
 "AI - Image Studio" workflow), on the owner's own image key, and review it before
@@ -17,8 +17,12 @@ MCP client (Claude Desktop, Claude Code, Cursor, …). Image tools return an inl
 **preview image** with their result; if your client cannot display images, give
 the user the saved file path and ask them to check the points in step 6.
 
-**First, read `FOUNDATIONS.md` in this skill's folder** and resolve scope (§1).
+**First, read the whole file, without a `limit`: `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope (§1).
 No crawl is needed for an image.
+
+> **Requires the Spider.** Image Studio over MCP is a Spider capability. In
+> platform-only mode (FOUNDATIONS §0.5) say exactly that, point the user to the
+> Spider app (downloads.digispot.ai), and stop.
 
 ## When to use
 
@@ -26,7 +30,7 @@ No crawl is needed for an image.
   shot of the 500 ml bottle", "the doctor with a patient in our clinic".
 
 Reach for a sibling instead when the page itself does not exist yet →
-`/seo-create-content` (it writes the page and its cover together).
+`/digispot:seo-create-content` (it writes the page and its cover together).
 
 ## Procedure
 
@@ -99,7 +103,9 @@ Reach for a sibling instead when the page itself does not exist yet →
 5. **Read the result before you look at the image.** `generate_image` summarises
    these; `get_workflow_run` returns them as the image step's output fields:
    - `status` (`ok` or a failure kind) and `notice`: a non-empty notice always
-     matters. Relay it.
+     matters. Relay it. `disabled` or `no-key` with no image means no image
+     provider is connected: ask the user to add a Gemini or OpenAI key under
+     AI → Providers in the app, then run again. Don't retry before that.
    - `overlay.side` / `overlay.placement`: `clear` means the title sits in empty
      space on the requested side; `switched` means the render left the OTHER side
      empty and the title went there (tell the user). When no clear side exists the
@@ -135,6 +141,46 @@ Reach for a sibling instead when the page itself does not exist yet →
      subject) and re-run, with the user's go-ahead for each run. Stop after two
      re-runs and report what keeps failing; never loop silently.
 
+## Editing an existing image
+
+When the user wants an image changed rather than a new one ("make the sky
+warmer", "remove the sticker", "swap the grey wall"), use the edit mode:
+
+- `referenceMode: "edit"`, exactly **one** `referenceImage`, and the change in
+  `imageNote` (required; one clear change). `brief` is optional, a short name for
+  the image used for its file name and alt text.
+- The reference is the base: composition, subject, framing and everything not
+  mentioned stay as they are. No brand colors, scene or regional styling is added.
+  The ratio follows the source unless you set `aspectRatio` or `outputSize`; no
+  title is drawn unless `coverTitle` is given.
+- Where the base comes from: `library:<id>` (`list_image_references`),
+  `run:<runId>/<stepKey>/<file>` (a take from an earlier Image Studio run, in the
+  same project), or `url:<https image URL>` (a site image: Spider fetches it,
+  at most 10 MB, and re-encodes it). Take the URL from `get_page_section`
+  (section `images`), made absolute with the page URL.
+- Confirm before each run, as for any render. Review the preview for the one
+  change and for anything else that moved.
+
+## Alt text and file names for existing images
+
+Spider has no MCP tool that spends credits for this, and you do not need one:
+
+1. `get_page_section { crawlId, pageId, section: "images" }` lists each image's
+   `src`, current alt (or missing), dimensions, format and weight, missing alt
+   first.
+2. `get_page_section` with `metadata` and `headings` give the page's title, H1 and
+   section headings, which are the context the alt text should serve. Nearby text
+   per image is not captured; read the page (or ask) when an image is ambiguous.
+3. Write the alt text yourself: at most 125 characters, the image's purpose in
+   this page's context, no "image of", no keyword stuffing; an empty alt for
+   purely decorative images (say why). File names are lowercase, hyphenated and
+   descriptive, extension kept.
+4. For a local business, name the place only on images the page clearly ties to
+   it (a storefront, the team on site, a local project), never on every image.
+5. Hand the suggestions to the owner as a table; nothing is changed on the site.
+   The app's page report (Media tab) has the same "Suggest alt text & file
+   names" action for owners who prefer it there.
+
 ## Output
 
 - The saved file's path from `download_workflow_image` (and the raw one if
@@ -143,6 +189,8 @@ Reach for a sibling instead when the page itself does not exist yet →
 - One line on what was rendered: profile, style, title side, colors.
 - Your review: each check from step 6 as pass/fail, plus anything `notice`,
   `placement` or `contrast` reported.
+- A closing `[handoff]` line (FOUNDATIONS §0.5): `next: —` for an image on its own;
+  `pages:` the page the image is for.
 - Cost of the run(s) and the run id(s). Every take is also kept in the app under
   Automations → the run, where the owner can swap takes or edit the title for free.
 

@@ -1,16 +1,22 @@
 ---
 name: seo-internal-linking
-description: Fix internal link architecture — surface orphan pages, too-deep pages, and weak anchors, then output an exact internal-link plan (source → target, anchor text) from the site graph. Use to spread link equity, rescue orphans, or strengthen a target page. For external backlinks or content gaps use other skills.
-trigger: /seo-internal-linking
+description: Fix internal link architecture — surface orphan pages (no internal links pointing to them), too-deep pages, and weak anchors, then output an exact internal-link plan (source → target, anchor text) from the site graph. Use to spread link equity, rescue orphans, or strengthen a target page. For external backlinks or content gaps use other skills.
+trigger: /digispot:seo-internal-linking
 ---
 
-# /seo-internal-linking
+# /digispot:seo-internal-linking
 
 Internal links are the cheapest ranking lever you fully control. This skill
 reads the site graph, finds pages that are orphaned / buried / under-linked, and
 produces a precise `source → target` link plan with anchor text.
 
-**First, read `FOUNDATIONS.md` in this skill's folder** and resolve scope + crawl.
+**First, read the whole file, without a `limit`: `${CLAUDE_PLUGIN_ROOT}/_shared/seo-mcp-foundations.md` (called FOUNDATIONS below)** and resolve scope + crawl.
+
+> **Requires the Spider.** The site graph and link-insight engine are local-app
+> capabilities; the Platform has no equivalent yet. In platform-only mode
+> (FOUNDATIONS §0.5), say exactly that, point the user to the Spider app
+> (downloads.digispot.ai), and stop — do not improvise a link plan from issue
+> lists.
 
 ## When to use
 
@@ -19,8 +25,8 @@ produces a precise `source → target` link plan with anchor text.
 - You want to push equity toward a money/target page.
 
 Reach for a sibling instead when: the need is *new content* →
-`/seo-content-strategy`; the page just needs a rank push and links are only one
-part → `/seo-striking-distance` (which also calls link insights).
+`/digispot:seo-content-strategy`; the page just needs a rank push and links are only one
+part → `/digispot:seo-striking-distance` (which also calls link insights).
 
 ## Procedure
 
@@ -42,6 +48,13 @@ part → `/seo-striking-distance` (which also calls link insights).
    authority pages. Prefer adding links *from* hubs to lift targets fastest.
 5. **Check anchor health:** `get_link_insights { section:"anchors" }` — avoid
    over-optimized exact-match repetition; diversify anchors.
+5b. **Find the right source pages by topic, not by guess.** For each target,
+   `search_skeleton { q: "<target's topic words>" }` returns the pages whose
+   titles and H2/H3 headings already discuss it — those are natural link sources.
+   `get_topic_skeleton { topicKey }` (key from `get_knowledge_graph`) shows the
+   whole topic's outlines and whether the pillar links out to its spokes; read
+   `get_page_outline { pageId }` on a source page to see its existing links and
+   the heading where the new link belongs, so the plan names the section.
 6. **Prioritize targets by value.** If GSC is connected, weight targets by
    `get_high_traffic_at_risk` / striking-distance pages so links flow to pages
    that convert demand, not random orphans.
@@ -67,12 +80,15 @@ Pages: <n> · orphans: <n> · pages >3 clicks deep: <n> · hub pages: <list>
 ## Anchor cleanup
 - <url>: <N> exact-match "<anchor>" inbound → vary to "<a>", "<b>"
 
-## Verify after shipping: re-crawl → /seo-progress-report (orphans should drop)
+## Verify after shipping: re-crawl → /digispot:seo-progress-report (orphans should drop)
+
+[handoff] from: /digispot:seo-internal-linking · next: /digispot:seo-progress-report · chain: <name or —> ·
+          pages: <target urls above> · queries: — · note: run after the links ship and a newer crawl exists
 ```
 
 ## Worked example
 
-> User: `/seo-internal-linking`
+> User: `/digispot:seo-internal-linking`
 
 1. Scope + crawl confirmed.
 2. `get_site_graph` → 64 pages, 5 orphans, 9 pages deeper than 3 clicks.

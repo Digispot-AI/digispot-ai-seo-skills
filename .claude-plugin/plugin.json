@@ -1,0 +1,25 @@
+{
+  "name": "digispot",
+  "version": "1.0.0",
+  "description": "An SEO agent for your website. Ask for anything in plain English: it audits, finds quick wins, plans and writes content, compares rivals and proves what worked, using Digispot AI's Spider app, the Digispot Platform, or both.",
+  "author": { "name": "Digispot AI", "url": "https://digispot.ai" },
+  "homepage": "https://digispot.ai",
+  "repository": "https://github.com/digispot-ai/digispot-ai-seo-skills",
+  "license": "Apache-2.0",
+  "keywords": ["seo", "audit", "keywords", "content", "search-console"],
+  "userConfig": {
+    "platform_key": {
+      "type": "string",
+      "title": "Digispot Platform key",
+      "description": "Starts with mcp_. Create one at https://app.digispot.ai/settings/connected-apps/mcp. Leave empty if you only use the Spider app.",
+      "sensitive": true
+    }
+  },
+  "mcpServers": {
+    "digispot-seo": {
+      "type": "http",
+      "url": "https://mcp.digispot.ai/mcp",
+      "headers": { "Authorization": "Bearer ${user_config.platform_key}" }
+    }
+  }
+}
